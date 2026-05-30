@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\AtsProject\\BusinessModelLayer\\BusinessModelLayer.csproj",
+      "projectUniqueName": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessModelLayer\\BusinessModelLayer.csproj",
       "projectName": "BusinessModelLayer",
-      "projectPath": "D:\\AtsProject\\BusinessModelLayer\\BusinessModelLayer.csproj",
+      "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessModelLayer\\BusinessModelLayer.csproj",
       "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-      "outputPath": "D:\\AtsProject\\BusinessModelLayer\\obj\\",
+      "outputPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessModelLayer\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

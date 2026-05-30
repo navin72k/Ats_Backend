@@ -3306,11 +3306,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\AtsProject\\BusinessService\\BusinessService.csproj",
+      "projectUniqueName": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessService\\BusinessService.csproj",
       "projectName": "BusinessService",
-      "projectPath": "D:\\AtsProject\\BusinessService\\BusinessService.csproj",
+      "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessService\\BusinessService.csproj",
       "packagesPath": "C:\\Users\\DELL\\.nuget\\packages\\",
-      "outputPath": "D:\\AtsProject\\BusinessService\\obj\\",
+      "outputPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessService\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -3333,11 +3333,11 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\AtsProject\\ApplicationGate\\ApplicationGate.csproj": {
-              "projectPath": "D:\\AtsProject\\ApplicationGate\\ApplicationGate.csproj"
+            "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\ApplicationGate\\ApplicationGate.csproj": {
+              "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\ApplicationGate\\ApplicationGate.csproj"
             },
-            "D:\\AtsProject\\BusinessModelLayer\\BusinessModelLayer.csproj": {
-              "projectPath": "D:\\AtsProject\\BusinessModelLayer\\BusinessModelLayer.csproj"
+            "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessModelLayer\\BusinessModelLayer.csproj": {
+              "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BusinessModelLayer\\BusinessModelLayer.csproj"
             }
           }
         }

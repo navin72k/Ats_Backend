@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "07Dxdk2nBeI=",
+  "dgSpecHash": "JUqgVcQc0Is=",
   "success": true,
-  "projectFilePath": "D:\\AtsProject\\AtsProject\\AtsProject.csproj",
+  "projectFilePath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\AtsProject\\AtsProject.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\DELL\\.nuget\\packages\\automapper\\12.0.1\\automapper.12.0.1.nupkg.sha512",
     "C:\\Users\\DELL\\.nuget\\packages\\automapper.extensions.microsoft.dependencyinjection\\12.0.0\\automapper.extensions.microsoft.dependencyinjection.12.0.0.nupkg.sha512",
@@ -52,9 +52,9 @@
       "code": "NU1510",
       "level": "Warning",
       "message": "PackageReference Microsoft.AspNetCore.DataProtection will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.",
-      "projectPath": "D:\\AtsProject\\AtsProject\\AtsProject.csproj",
+      "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\AtsProject\\AtsProject.csproj",
       "warningLevel": 1,
-      "filePath": "D:\\AtsProject\\AtsProject\\AtsProject.csproj",
+      "filePath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\AtsProject\\AtsProject.csproj",
       "libraryId": "Microsoft.AspNetCore.DataProtection",
       "targetGraphs": [
         "net10.0"
@@ -64,9 +64,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "Package 'AutoMapper' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
-      "projectPath": "D:\\AtsProject\\AtsProject\\AtsProject.csproj",
+      "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\AtsProject\\AtsProject.csproj",
       "warningLevel": 1,
-      "filePath": "D:\\AtsProject\\AtsProject\\AtsProject.csproj",
+      "filePath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\AtsProject\\AtsProject.csproj",
       "libraryId": "AutoMapper",
       "targetGraphs": [
         "net10.0"

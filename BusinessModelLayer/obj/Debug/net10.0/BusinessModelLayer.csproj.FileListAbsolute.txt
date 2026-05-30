@@ -9,3 +9,15 @@ D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.dll
 D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\refint\BusinessModelLayer.dll
 D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.pdb
 D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\ref\BusinessModelLayer.dll
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\bin\Debug\net10.0\BusinessModelLayer.deps.json
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\bin\Debug\net10.0\BusinessModelLayer.dll
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\bin\Debug\net10.0\BusinessModelLayer.pdb
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.AssemblyInfoInputs.cache
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.AssemblyInfo.cs
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.csproj.CoreCompileInputs.cache
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.sourcelink.json
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.dll
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\refint\BusinessModelLayer.dll
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.pdb
+C:\Users\DELL\source\repos\Ats_Backend\BusinessModelLayer\obj\Debug\net10.0\ref\BusinessModelLayer.dll

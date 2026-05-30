@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "7pp8JKEl8R4=",
+  "dgSpecHash": "y/43OWwgTGA=",
   "success": true,
-  "projectFilePath": "D:\\AtsProject\\BaseApplication\\BaseApplication.csproj",
+  "projectFilePath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BaseApplication\\BaseApplication.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\DELL\\.nuget\\packages\\automapper\\12.0.1\\automapper.12.0.1.nupkg.sha512",
     "C:\\Users\\DELL\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
@@ -58,9 +58,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "Package 'AutoMapper' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
-      "projectPath": "D:\\AtsProject\\BaseApplication\\BaseApplication.csproj",
+      "projectPath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BaseApplication\\BaseApplication.csproj",
       "warningLevel": 1,
-      "filePath": "D:\\AtsProject\\BaseApplication\\BaseApplication.csproj",
+      "filePath": "C:\\Users\\DELL\\source\\repos\\Ats_Backend\\BaseApplication\\BaseApplication.csproj",
       "libraryId": "AutoMapper",
       "targetGraphs": [
         "net10.0"
