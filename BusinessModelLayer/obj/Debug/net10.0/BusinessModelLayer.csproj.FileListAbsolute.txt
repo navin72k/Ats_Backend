@@ -1,0 +1,11 @@
+D:\AtsProject\BusinessModelLayer\bin\Debug\net10.0\BusinessModelLayer.deps.json
+D:\AtsProject\BusinessModelLayer\bin\Debug\net10.0\BusinessModelLayer.dll
+D:\AtsProject\BusinessModelLayer\bin\Debug\net10.0\BusinessModelLayer.pdb
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.GeneratedMSBuildEditorConfig.editorconfig
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.AssemblyInfoInputs.cache
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.AssemblyInfo.cs
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.csproj.CoreCompileInputs.cache
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.dll
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\refint\BusinessModelLayer.dll
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\BusinessModelLayer.pdb
+D:\AtsProject\BusinessModelLayer\obj\Debug\net10.0\ref\BusinessModelLayer.dll

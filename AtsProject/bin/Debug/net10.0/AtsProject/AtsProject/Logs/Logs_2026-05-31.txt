@@ -1,0 +1,8 @@
+2026-05-31 00:24:47 : INFO : Fetching data from database
+2026-05-31 00:24:47 : INFO : Data fetched successfully. Api returning status code 200 (OK)
+2026-05-31 01:24:44 : INFO : Fetching data from database
+2026-05-31 01:24:44 : INFO : Data fetched successfully. Api returning status code 200 (OK)
+2026-05-31 01:27:14 : INFO : Fetching data from database
+2026-05-31 01:27:14 : INFO : Data fetched successfully. Api returning status code 200 (OK)
+2026-05-31 01:30:36 : INFO : Fetching data from database
+2026-05-31 01:30:36 : INFO : Data fetched successfully. Api returning status code 200 (OK)

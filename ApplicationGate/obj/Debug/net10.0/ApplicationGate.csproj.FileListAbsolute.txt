@@ -1,0 +1,17 @@
+D:\AtsProject\ApplicationGate\bin\Debug\net10.0\ApplicationGate.deps.json
+D:\AtsProject\ApplicationGate\bin\Debug\net10.0\ApplicationGate.runtimeconfig.json
+D:\AtsProject\ApplicationGate\bin\Debug\net10.0\ApplicationGate.dll
+D:\AtsProject\ApplicationGate\bin\Debug\net10.0\ApplicationGate.pdb
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.csproj.AssemblyReference.cache
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.GeneratedMSBuildEditorConfig.editorconfig
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.AssemblyInfoInputs.cache
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.AssemblyInfo.cs
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.csproj.CoreCompileInputs.cache
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.dll
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\refint\ApplicationGate.dll
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.pdb
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ApplicationGate.genruntimeconfig.cache
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\ref\ApplicationGate.dll
+D:\AtsProject\ApplicationGate\bin\Debug\net10.0\BusinessModelLayer.dll
+D:\AtsProject\ApplicationGate\bin\Debug\net10.0\BusinessModelLayer.pdb
+D:\AtsProject\ApplicationGate\obj\Debug\net10.0\Applicat.57F00D5F.Up2Date

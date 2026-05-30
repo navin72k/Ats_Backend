@@ -1,0 +1,6 @@
+@AtsProject_HostAddress = http://localhost:5136
+
+GET {{AtsProject_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

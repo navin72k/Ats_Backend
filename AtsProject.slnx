@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ApplicationGate/ApplicationGate.csproj" />
+  <Project Path="AtsProject/AtsProject.csproj" />
+  <Project Path="BaseApplication/BaseApplication.csproj" />
+  <Project Path="BusinessModelLayer/BusinessModelLayer.csproj" />
+  <Project Path="BusinessService/BusinessService.csproj" />
+</Solution>
