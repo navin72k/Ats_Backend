@@ -20,5 +20,8 @@ namespace ApplicationGate.DbContext
                 entity.Property(e => e.Id).ValueGeneratedOnAdd();
             });
         }
+
+        
+       
     }
 }

@@ -180,10 +180,10 @@ C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\staticwebass
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\staticwebassets.development.json
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\staticwebassets.build.endpoints.json
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\swae.build.ex.cache
-C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\AtsProject.csproj.Up2Date
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\AtsProject.dll
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\refint\AtsProject.dll
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\AtsProject.pdb
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\AtsProject.genruntimeconfig.cache
 C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\ref\AtsProject.dll
+C:\Users\DELL\source\repos\Ats_Backend\AtsProject\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt

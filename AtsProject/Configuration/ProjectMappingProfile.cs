@@ -1,12 +1,24 @@
 using AutoMapper;
+using BusinessService.IService;
+using BusinessService.Service;
+using BaseApplication.ItemList;
+using ApplicationGate.Configuration;
+using ApplicationGate.DtoMapping;
+
 
 namespace AtsProject.Configuration
 {
-    public class ProjectMappingProfile : Profile
+    public static class ProjectMappingProfile 
     {
-        public ProjectMappingProfile()
+        public static IServiceCollection AddProjectAutoMapper(this IServiceCollection services)
         {
-            // Add AtsProject-specific maps here if needed
+            services.AddAutoMapper(
+                typeof(UserProfile).Assembly,               // ApplicationGate profiles
+                typeof(ProjectMappingProfile).Assembly,     // AtsProject profiles
+                typeof(ItemListProfile).Assembly,            // 
+                typeof(Item_ListProfile).Assembly            //BaseApplication profiles
+            );
+            return services;
         }
     }
 }

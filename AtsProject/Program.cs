@@ -1,6 +1,5 @@
 using AtsProject.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -8,35 +7,55 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// Controllers
+builder.Services.AddControllers(options =>
+{
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    // options.Filters.Add(new AuthorizeFilter());
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddOpenApi();
 
 // JWT Authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
     {
-        options.TokenValidationParameters = new TokenValidationParameters
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+        ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 }
+    };
+    // ✅ Temporary debug — remove after fixing
+    options.Events = new JwtBearerEvents
+    {
+        OnAuthenticationFailed = context =>
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
-        };
-    });
+            Console.WriteLine($"❌ Auth failed: {context.Exception.Message}");
+            return Task.CompletedTask;
+        },
+        OnTokenValidated = context =>
+        {
+            Console.WriteLine("✅ Token validated successfully");
+            return Task.CompletedTask;
+        }
+    };
+});
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddControllers(options =>
-{
-    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
-    //options.Filters.Add(new AuthorizeFilter());
-});
 // Register project services, DbContexts and mappings
 builder.Services.AddProjectServices(builder.Configuration);
 
@@ -48,7 +67,7 @@ builder.Services.AddDistributedSqlServerCache(options =>
     options.TableName = "SqlCache";
 });
 
-// ✅ CORS — must be before Build()
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowSpecific", policy =>
@@ -59,7 +78,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// ✅ Rate Limiting — must be before Build()
+// Rate Limiting
 builder.Services.AddRateLimiter(options =>
 {
     options.AddFixedWindowLimiter("fixed", opt =>
@@ -72,14 +91,12 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
-    // Swagger/OpenAPI
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
-        // Serve Swagger UI at application root (https://localhost:7225/)
         options.RoutePrefix = string.Empty;
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "AtsProject v1");
     });
@@ -88,7 +105,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-// ✅ HSTS — non-development only
+// HSTS — non-development only
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
@@ -104,9 +121,9 @@ app.Use(async (context, next) =>
 });
 
 app.UseHttpsRedirection();
-app.UseCors("AllowSpecific"); // ✅ named policy
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseCors("AllowSpecific");
+app.UseAuthentication();        // ✅ 1st
+app.UseAuthorization();         // ✅ 2nd
 app.UseRateLimiter();
 app.MapControllers();
 

@@ -6,6 +6,7 @@ using ApplicationGate.Configuration;
 using AutoMapper;
 using BusinessService.IService;
 using BusinessService.Service;
+using BaseApplication.ItemList;
 using ApplicationGate.DtoMapping;
 
 namespace AtsProject.Configuration
@@ -18,13 +19,16 @@ namespace AtsProject.Configuration
             services.AddApplicationGateDbContexts(configuration);
 
             // AutoMapper - register profiles from ApplicationGate and this project
-            services.AddAutoMapper(typeof(ApplicationGate.DtoMapping.UserProfile).Assembly,
-                                   typeof(ProjectMappingProfile).Assembly);
+            //services.AddAutoMapper(typeof(ApplicationGate.DtoMapping.UserProfile).Assembly,
+            //                       typeof(ProjectMappingProfile).Assembly);
+            services.AddProjectAutoMapper();
 
             // Business services
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ILoggerService, LoggerService>();
-
+            services.AddScoped<IitemListService, ItemListService>();
+            // Application helpers
+            services.AddScoped<ItemList>();
             return services;
         }
     }

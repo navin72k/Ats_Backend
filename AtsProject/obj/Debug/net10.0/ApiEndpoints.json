@@ -52,6 +52,32 @@
     ]
   },
   {
+    "ContainingType": "AtsProject.Controllers.Module.BaseList.ListItemController",
+    "Method": "GetAllList",
+    "RelativePath": "api/v1/BaseList/AllList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "AtsProject.Controllers.Module.BaseList.ListItemController",
+    "Method": "GetAllListByListType",
+    "RelativePath": "api/v1/BaseList/ListByListType",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "listtype",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "AtsProject.Controllers.Module.User.UserController",
     "Method": "AddUser",
     "RelativePath": "api/v1/User/AddUser",

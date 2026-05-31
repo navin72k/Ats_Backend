@@ -1963,6 +1963,7 @@
       "Microsoft.AspNetCore.DataProtection >= 10.0.8",
       "Microsoft.AspNetCore.OpenApi >= 10.0.8",
       "Microsoft.Extensions.Caching.SqlServer >= 10.0.8",
+      "Microsoft.OpenApi >= 2.4.1",
       "Scalar.AspNetCore >= 2.14.14",
       "Swashbuckle.AspNetCore >= 10.2.0"
     ]
@@ -2060,6 +2061,10 @@
           "Microsoft.Extensions.Caching.SqlServer": {
             "target": "Package",
             "version": "[10.0.8, )"
+          },
+          "Microsoft.OpenApi": {
+            "target": "Package",
+            "version": "[2.4.1, )"
           },
           "Scalar.AspNetCore": {
             "target": "Package",

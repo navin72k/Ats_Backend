@@ -101,6 +101,39 @@
         }
       }
     },
+    "/api/v1/BaseList/AllList": {
+      "get": {
+        "tags": [
+          "ListItem"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/BaseList/ListByListType": {
+      "get": {
+        "tags": [
+          "ListItem"
+        ],
+        "parameters": [
+          {
+            "name": "listtype",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/User/GetUsers": {
       "get": {
         "tags": [
@@ -490,6 +523,9 @@
   "tags": [
     {
       "name": "Auth"
+    },
+    {
+      "name": "ListItem"
     },
     {
       "name": "User"
