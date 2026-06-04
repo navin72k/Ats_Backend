@@ -1,0 +1,54 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using AutoMapper;
+using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.NonEntity;
+using BusinessService.IService;
+namespace BaseApplication.Dashboard
+{
+    public class DashboardSummary
+    {
+        private readonly IInterviewScheduleService _interviewScheduleService;
+        private readonly IJobApplicationService _jobApplicationService;
+        private readonly ICandidateService _candidateService;
+        public DashboardSummary(IInterviewScheduleService interviewScheduleService, IJobApplicationService jobApplicationService, ICandidateService candidateService)
+        {
+            _interviewScheduleService = interviewScheduleService;
+            _jobApplicationService = jobApplicationService;
+            _candidateService = candidateService;
+        }
+
+        public async Task<GetDashboardSummaryDbo> GetDashboardSummaryAsync()
+        {
+            var interviewData = await _interviewScheduleService.GetInterviewScheduleAsync();
+            var jobData = await _jobApplicationService.GetJobApplicationAsync();
+            var candidateData = await _candidateService.GetAllCandidateAsync();
+            var candidateSummary = new CandidateSummary
+            {
+                Joined = candidateData.Count(x => x.CandidateStatus == 3),
+                Inprogress = candidateData.Count(x => x.CandidateStatus == 1),
+                Rejected = candidateData.Count(x => x.CandidateStatus == 2),
+                PendingCandidate = candidateData.Count(x => x.CandidateStatus == 0)
+            };
+            var jobSummary = new JobSummary
+            {
+                ClosedJob=jobData.Count(x=> (x.ExpiryDate ?? DateTime.MinValue).Date < DateTime.Today && x.JobStatus==1),
+                OpenedJob = jobData.Count(x => (x.ExpiryDate ?? DateTime.MinValue).Date >= DateTime.Today && x.JobStatus==1),
+                PendingJob = jobData.Count(x => x.JobStatus == 0)
+            };
+            var interviewSummary = new InterviewSummary
+            {
+                Completed = interviewData.Count(x => x.ScheduledStatus == 1),
+                Upcoming = interviewData.Count(x => x.ScheduledDate >= DateTime.Today && (x.ScheduledStatus != 1 && x.ScheduledStatus != 3) && x.ScheduelToTime>= TimeOnly.FromDateTime(DateTime.Now)),
+                NotAttended = interviewData.Count(x => x.ScheduledStatus == 3)
+            };
+            return new GetDashboardSummaryDbo
+            {
+                interviewSummary= interviewSummary,
+                jobSummary = jobSummary,
+                candidateSummary = candidateSummary
+            };
+        }
+    }
+}

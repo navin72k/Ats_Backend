@@ -78,6 +78,16 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "AtsProject.Controllers.Module.Dashboard.DashboardController",
+    "Method": "GetDashboardSummary",
+    "RelativePath": "api/v1/Dashboard/GetDashboardSummary",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "AtsProject.Controllers.Module.User.UserController",
     "Method": "AddUser",
     "RelativePath": "api/v1/User/AddUser",

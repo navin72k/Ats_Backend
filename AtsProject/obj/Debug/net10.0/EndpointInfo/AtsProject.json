@@ -101,6 +101,18 @@
         }
       }
     },
+    "/api/v1/Dashboard/GetDashboardSummary": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/BaseList/AllList": {
       "get": {
         "tags": [
@@ -523,6 +535,9 @@
   "tags": [
     {
       "name": "Auth"
+    },
+    {
+      "name": "Dashboard"
     },
     {
       "name": "ListItem"

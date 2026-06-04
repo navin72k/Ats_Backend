@@ -1,0 +1,63 @@
+﻿using ApplicationGate.DbContext;
+using ApplicationGate.Entities;
+using AutoMapper;
+using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.Response;
+using BusinessService.IService;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Text;
+namespace BusinessService.Service
+{
+    public class InterviewScheduleService: IInterviewScheduleService
+    {
+        public readonly IInterviewScheduleService _interviewScheduleService;
+        public readonly IMapper _mapper;
+        public readonly InterviewScheduleDbContext _interviewScheduleDbContext;
+        public InterviewScheduleService(IInterviewScheduleService interviewScheduleService, IMapper mapper, InterviewScheduleDbContext interviewScheduleDbContext)
+        {
+            _interviewScheduleService = interviewScheduleService;
+            _mapper = mapper;
+            _interviewScheduleDbContext = interviewScheduleDbContext;
+        }
+        public async Task<IEnumerable<InterviewScheduleDto>> GetInterviewScheduleAsync()
+        {
+            var scheduledData=await _interviewScheduleDbContext.interviewSchedules.ToListAsync();
+            var mappedDate = _mapper.Map<List<InterviewSchedule>, List<InterviewScheduleDto>>(scheduledData);
+            return mappedDate;
+        }
+        public async Task<InterviewScheduleDto> GetInterviewScheduleByIdAsync(string id)
+        {
+            var scheduledData = await _interviewScheduleDbContext.interviewSchedules.FirstOrDefaultAsync(x => x.Id == id);
+            var mappedDate = _mapper.Map<InterviewSchedule, InterviewScheduleDto>(scheduledData);
+            return mappedDate;
+        }
+        public async Task<ResponseMessage> AddInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto)
+        {
+            if(interviewScheduleDto == null) return new ResponseMessage { Message = "Please fill data", IsSuccess = false };
+            var mappedData = _mapper.Map<InterviewScheduleDto, InterviewSchedule>(interviewScheduleDto);
+            _interviewScheduleDbContext.interviewSchedules.Add(mappedData);
+            await _interviewScheduleDbContext.SaveChangesAsync();
+            return new ResponseMessage { Message = "Data Saved Successfully", IsSuccess = true };
+        }
+        public async Task<ResponseMessage> UpdateInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto)
+        {
+            if (interviewScheduleDto == null) return new ResponseMessage { Message = "Please fill data", IsSuccess = false };
+            var existingData = await _interviewScheduleDbContext.interviewSchedules.FirstOrDefaultAsync(x => x.Id == interviewScheduleDto.Id);
+            if (existingData == null) return new ResponseMessage { Message = "Data not found", IsSuccess = false };
+            _mapper.Map(interviewScheduleDto, existingData);
+            _interviewScheduleDbContext.interviewSchedules.Update(existingData);
+            await _interviewScheduleDbContext.SaveChangesAsync();
+            return new ResponseMessage { Message = "Data Updated Successfully", IsSuccess = true };
+        }
+        public async Task<ResponseMessage> DeleteInterviewScheduleAsync(string id)
+        {
+            var existingData = await _interviewScheduleDbContext.interviewSchedules.FirstOrDefaultAsync(x => x.Id == id);
+            if (existingData == null) return new ResponseMessage { Message = "Data not found", IsSuccess = false };
+            _interviewScheduleDbContext.interviewSchedules.Remove(existingData);
+            await _interviewScheduleDbContext.SaveChangesAsync();
+            return new ResponseMessage { Message = "Data Deleted Successfully", IsSuccess = true };
+        }
+    }
+}

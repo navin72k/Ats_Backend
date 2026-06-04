@@ -1,0 +1,63 @@
+﻿using ApplicationGate.DbContext;
+using AutoMapper;
+using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.Response;
+using BusinessService.IService;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using ApplicationGate.Entities;
+namespace BusinessService.Service
+{
+    public class JobApplicationService: IJobApplicationService
+    {
+        private readonly IJobApplicationService _jobApplicationService;
+        private readonly IMapper _mapper;
+        private readonly JobApplicationDbContext _jobApplicationDbContext;
+        public JobApplicationService(IJobApplicationService jobApplicationService, IMapper mapper, JobApplicationDbContext jobApplicationDbContext)
+        {
+            _jobApplicationService = jobApplicationService;
+            _mapper = mapper;
+            _jobApplicationDbContext = jobApplicationDbContext;
+        }
+
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationAsync()
+        {
+            var  JodApplicationList= await _jobApplicationDbContext.jobApplications.ToListAsync();
+            var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
+            return mappdedJobApplicationList;
+        }
+        public async Task<JobApplicationDto> GetJobApplicationByIdAsync(int id)
+        {
+            var jobApplicationData = await _jobApplicationDbContext.jobApplications.FirstOrDefaultAsync(j =>j.JobApplicationId == id);
+            return _mapper.Map<JobApplicationDto>(jobApplicationData);
+        }
+        public async Task<ResponseMessage> AddJobApplicationAsync(JobApplicationDto jobApplicationDto)
+        { 
+            if(jobApplicationDto == null) return new ResponseMessage { IsSuccess = false, Message = "Job application data is null." };
+            var mappedJobApplication = _mapper.Map<JobApplication>(jobApplicationDto);
+            await _jobApplicationDbContext.jobApplications.AddAsync(mappedJobApplication);
+            await _jobApplicationDbContext.SaveChangesAsync();
+            return new ResponseMessage { IsSuccess = true, Message = "Job application added successfully." };
+        }
+        public async Task<ResponseMessage> UpdateJobApplicationAsync(JobApplicationDto jobApplicationDto)
+        {
+            if (jobApplicationDto == null) return new ResponseMessage { IsSuccess = false, Message = "Job application data is null." };
+            var existingJobApplication = await _jobApplicationDbContext.jobApplications.FirstOrDefaultAsync(j => j.JobApplicationId == jobApplicationDto.JobApplicationId);
+            if (existingJobApplication == null) return new ResponseMessage { IsSuccess = false, Message = "Job application not found." };
+            _mapper.Map(jobApplicationDto, existingJobApplication);
+            _jobApplicationDbContext.jobApplications.Update(existingJobApplication);
+            await _jobApplicationDbContext.SaveChangesAsync();
+            return new ResponseMessage { IsSuccess = true, Message = "Job application updated successfully." };
+        }
+        public async Task<ResponseMessage> DeleteJobApplicationAsync(int id)
+        {
+            var existingJobApplication = await _jobApplicationDbContext.jobApplications.FirstOrDefaultAsync(j => j.JobApplicationId == id);
+            if (existingJobApplication == null) return new ResponseMessage { IsSuccess = false, Message = "Job application not found." };
+            _jobApplicationDbContext.jobApplications.Remove(existingJobApplication);
+            await _jobApplicationDbContext.SaveChangesAsync();
+            return new ResponseMessage { IsSuccess = true, Message = "Job application deleted successfully." };
+        }
+    }
+}

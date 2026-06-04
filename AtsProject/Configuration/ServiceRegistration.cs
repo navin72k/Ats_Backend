@@ -1,13 +1,14 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
-using ApplicationGate.DbContext;
 using ApplicationGate.Configuration;
+using ApplicationGate.DbContext;
+using ApplicationGate.DtoMapping;
 using AutoMapper;
+using BaseApplication.Dashboard;
+using BaseApplication.ItemList;
 using BusinessService.IService;
 using BusinessService.Service;
-using BaseApplication.ItemList;
-using ApplicationGate.DtoMapping;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AtsProject.Configuration
 {
@@ -27,6 +28,10 @@ namespace AtsProject.Configuration
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ILoggerService, LoggerService>();
             services.AddScoped<IitemListService, ItemListService>();
+            services.AddScoped<ICandidateService, CandidateService>();
+            services.AddScoped<IInterviewScheduleService, InterviewScheduleService>();
+            services.AddScoped<IJobApplicationService, JobApplicationService>();
+            services.AddScoped<DashboardSummary>();
             // Application helpers
             services.AddScoped<ItemList>();
             return services;

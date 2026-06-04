@@ -26,4 +26,8 @@
     <ProjectReference Include="..\ApplicationGate\ApplicationGate.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\Module\Dashboard\Request\" />
+  </ItemGroup>
+
 </Project>

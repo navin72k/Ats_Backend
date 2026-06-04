@@ -19,6 +19,11 @@ namespace ApplicationGate.Configuration
                 options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
             });
 
+            services.AddDbContext<CandidateDbContext>(options =>
+            {
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+            });
+
             return services;
         }
     }
