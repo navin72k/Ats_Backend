@@ -91,6 +91,8 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+app.MapOpenApi();
+app.MapScalarApiReference();
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
 {
@@ -101,8 +103,7 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "AtsProject v1");
     });
 
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    
 }
 
 // HSTS — non-development only
