@@ -51,7 +51,7 @@ namespace AtsProject.Controllers.Authentication
                 return NotFound("Please enter password");
             }
             var userdata=await _userService.GetUserCredentialsAsync(loginRequest.EmailId);
-            if (userdata == null)
+            if (userdata.EmailId==null)
             {
                 await _logger.Add("User not found");
                 return BadRequest("Invalid user id or password.");

@@ -40,7 +40,7 @@ namespace BaseApplication.Dashboard
             var interviewSummary = new InterviewSummary
             {
                 Completed = interviewData.Count(x => x.ScheduledStatus == 1),
-                Upcoming = interviewData.Count(x => x.ScheduledDate >= DateTime.Today && (x.ScheduledStatus != 1 && x.ScheduledStatus != 3) && x.ScheduelToTime>= TimeOnly.FromDateTime(DateTime.Now)),
+                Upcoming = interviewData.Count(x => x.ScheduledDate >= DateTime.Today && (x.ScheduledStatus != 1 && x.ScheduledStatus != 3) && x.ScheduleToTime >= TimeOnly.FromDateTime(DateTime.Now)),
                 NotAttended = interviewData.Count(x => x.ScheduledStatus == 3)
             };
             return new GetDashboardSummaryDbo

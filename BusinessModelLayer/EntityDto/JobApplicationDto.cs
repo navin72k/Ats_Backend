@@ -10,10 +10,10 @@ namespace BusinessModelLayer.EntityDto
         public string JobCode { get; set; }
         public string JobTitle { get; set; }
         public string JobDescription { get; set; }
-        public string JobLoaction { get; set; }
+        public string JobLocation { get; set; }
         public string JobType { get; set; }
         public int? NoOfOpenings { get; set; }
-        public double? Expereince {  get; set; }
+        public double? Experience {  get; set; }
         public DateTime? CreatedDate { get; set; }
         public string CreatedBy { get; set; }
         public DateTime? ExpiryDate { get; set; }
