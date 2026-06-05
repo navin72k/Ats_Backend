@@ -72,7 +72,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowSpecific", policy =>
     {
-        policy.WithOrigins("https://demourl.com")
+        policy.WithOrigins(
+                "https://demourl.com",
+                "http://localhost:5173",
+                "http://localhost:3000"
+            )
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
