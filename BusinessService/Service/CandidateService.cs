@@ -13,12 +13,10 @@ namespace BusinessService.Service
 {
     public class CandidateService: ICandidateService
     {
-        public readonly ICandidateService _candidateService;
-        public readonly CandidateDbContext _candidateDbContext;
-        public readonly IMapper _mapper;
-        public CandidateService(ICandidateService candidateService, CandidateDbContext candidateDbContext, IMapper mapper)
+        private readonly CandidateDbContext _candidateDbContext;
+        private readonly IMapper _mapper;
+        public CandidateService(CandidateDbContext candidateDbContext, IMapper mapper)
         {
-            _candidateService = candidateService;
             _candidateDbContext = candidateDbContext;
             _mapper = mapper;
         }

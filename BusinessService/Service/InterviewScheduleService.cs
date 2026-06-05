@@ -12,12 +12,10 @@ namespace BusinessService.Service
 {
     public class InterviewScheduleService: IInterviewScheduleService
     {
-        public readonly IInterviewScheduleService _interviewScheduleService;
         public readonly IMapper _mapper;
         public readonly InterviewScheduleDbContext _interviewScheduleDbContext;
-        public InterviewScheduleService(IInterviewScheduleService interviewScheduleService, IMapper mapper, InterviewScheduleDbContext interviewScheduleDbContext)
+        public InterviewScheduleService( IMapper mapper, InterviewScheduleDbContext interviewScheduleDbContext)
         {
-            _interviewScheduleService = interviewScheduleService;
             _mapper = mapper;
             _interviewScheduleDbContext = interviewScheduleDbContext;
         }

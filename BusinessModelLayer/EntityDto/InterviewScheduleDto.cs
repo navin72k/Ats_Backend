@@ -12,8 +12,8 @@ namespace BusinessModelLayer.EntityDto
         public int Interviewerid { get; set; }
         public int InterviewRound { get; set; }
         public DateTime? ScheduledDate { get; set; }
-        public TimeOnly ScheduelFromTime {  get; set; }
-        public TimeOnly ScheduelToTime { get; set; }
+        public TimeOnly ScheduleFromTime {  get; set; }
+        public TimeOnly ScheduleToTime { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string CreatedBy { get; set; }
         public DateTime? ModifiedDate { get; set; }

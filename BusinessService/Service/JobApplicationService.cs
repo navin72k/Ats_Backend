@@ -12,12 +12,11 @@ namespace BusinessService.Service
 {
     public class JobApplicationService: IJobApplicationService
     {
-        private readonly IJobApplicationService _jobApplicationService;
-        private readonly IMapper _mapper;
         private readonly JobApplicationDbContext _jobApplicationDbContext;
-        public JobApplicationService(IJobApplicationService jobApplicationService, IMapper mapper, JobApplicationDbContext jobApplicationDbContext)
+        private readonly IMapper _mapper;
+        
+        public JobApplicationService(IMapper mapper, JobApplicationDbContext jobApplicationDbContext)
         {
-            _jobApplicationService = jobApplicationService;
             _mapper = mapper;
             _jobApplicationDbContext = jobApplicationDbContext;
         }
