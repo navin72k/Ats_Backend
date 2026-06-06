@@ -40,7 +40,7 @@ namespace AtsProject.Controllers.Authentication
 
         [HttpPost]
         [Route("Token")]
-        public async Task<ActionResult<string>> GetToken(Login_Request loginRequest)
+        public async Task<ActionResult<AuthResponse>> GetToken(Login_Request loginRequest)
         {
             if (loginRequest.EmailId == null)
             {
@@ -70,9 +70,24 @@ namespace AtsProject.Controllers.Authentication
                 return BadRequest("Invalid user id or password.");
             }
 
-            string token = CreateToken(userdata);
+            // Token lifetime in minutes (configurable)
+            var tokenLifetimeMinutes = _configuration.GetValue<int?>("Jwt:TokenLifetimeMinutes") ?? 1440; // default 1 day
 
-            return token;
+            string token = CreateToken(userdata, tokenLifetimeMinutes);
+
+            var utcNow = DateTime.UtcNow;
+            var localNow = DateTime.Now;
+            var loginOffset = DateTimeOffset.Now;
+            return new AuthResponse
+            {
+                token = token,
+                LoginTime = utcNow,
+                ExpiryMinutes = tokenLifetimeMinutes,
+                ExpiryAt = utcNow.AddMinutes(tokenLifetimeMinutes),
+                LoginTimeOffset = loginOffset,
+                ExpiryAtOffset = loginOffset.AddMinutes(tokenLifetimeMinutes),
+                TimeZoneId = TimeZoneInfo.Local.Id
+            };
         }
         [HttpPost]
         [Route("ResetPassword")]
@@ -121,7 +136,7 @@ namespace AtsProject.Controllers.Authentication
             }
         }
 
-        private string CreateToken(UserCredentials request)
+        private string CreateToken(UserCredentials request, int lifetimeMinutes)
         {
             var claims = new List<Claim>
             {
@@ -133,7 +148,7 @@ namespace AtsProject.Controllers.Authentication
                 issuer: _configuration.GetValue<string>("Jwt:Issuer"),
                 audience: _configuration.GetValue<string>("Jwt:Audience"),
                 claims: claims,
-                expires: DateTime.UtcNow.AddDays(1),
+                expires: DateTime.UtcNow.AddMinutes(lifetimeMinutes),
                 signingCredentials:creds
                 );
             return new JwtSecurityTokenHandler().WriteToken(tokenDescription);
