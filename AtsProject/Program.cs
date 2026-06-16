@@ -68,15 +68,27 @@ builder.Services.AddDistributedSqlServerCache(options =>
 });
 
 // CORS
+//builder.Services.AddCors(options =>
+//{
+//    options.AddPolicy("AllowSpecific", policy =>
+//    {
+//        policy.WithOrigins(
+//            "https://demourl.com",
+//            "http://localhost:5173",
+//            "http://localhost:3000"
+//            )
+//              .AllowAnyHeader()
+//              .AllowAnyMethod();
+//    });
+//});
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowSpecific", policy =>
     {
-        policy.WithOrigins(
-                "https://demourl.com",
-                "http://localhost:5173",
-                "http://localhost:3000"
-            )
+        policy.SetIsOriginAllowed(origin =>
+                new Uri(origin).Host == "localhost" ||
+                origin == "https://demourl.com"
+              )
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
