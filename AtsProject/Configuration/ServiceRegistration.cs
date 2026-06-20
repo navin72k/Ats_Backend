@@ -1,3 +1,4 @@
+using ApplicationGate.AdoConnection;
 using ApplicationGate.Configuration;
 using ApplicationGate.DbContext;
 using ApplicationGate.DtoMapping;
@@ -23,7 +24,9 @@ namespace AtsProject.Configuration
             //services.AddAutoMapper(typeof(ApplicationGate.DtoMapping.UserProfile).Assembly,
             //                       typeof(ProjectMappingProfile).Assembly);
             services.AddProjectAutoMapper();
-
+            //Ado DI
+            services.AddSingleton<IDbConnectionFactory, SqlConnectionFactory>();
+            services.AddScoped<ISpExecutor, SpExecutor>();
             // Business services
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ILoggerService, LoggerService>();
