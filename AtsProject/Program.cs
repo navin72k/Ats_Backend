@@ -40,9 +40,9 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = builder.Configuration["Jwt:Issuer"],
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = signingKey,
-        TokenDecryptionKey = decryptionKey,           // <-- missing piece
-        ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 },
-        ClockSkew = TimeSpan.FromMinutes(1)             // optional but recommended (default is 5 min)
+        TokenDecryptionKey = decryptionKey,
+        //ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 },
+        ClockSkew = TimeSpan.FromMinutes(1)
     };
 
     options.Events = new JwtBearerEvents
@@ -109,7 +109,7 @@ builder.Services.AddRateLimiter(options =>
     });
     options.RejectionStatusCode = 429;
 });
-
+builder.Services.AddHttpContextAccessor();
 var app = builder.Build();
 
 app.MapOpenApi();

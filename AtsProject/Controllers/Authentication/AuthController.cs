@@ -7,6 +7,7 @@ using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.NonEntity;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
@@ -169,18 +170,27 @@ namespace AtsProject.Controllers.Authentication
                 new Claim(ClaimTypes.Name, request.EmailId),
                 new Claim(ClaimTypes.Email, request.EmailId)
             };
+
             // Signing (proves the token wasn't tampered with)
             var signingKey = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
             var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha512);
 
             // Encryption (hides the claim contents)
-            var encryptionKeyBytes = Convert.FromBase64String(_configuration["Jwt:EncryptionKey"]!); // 32 bytes
+            // Must be exactly 32 bytes (256 bits) for Aes256KW key-wrapping
+            var encryptionKeyBytes = Convert.FromBase64String(_configuration["Jwt:EncryptionKey"]!);
+
+            if (encryptionKeyBytes.Length != 32)
+            {
+                throw new InvalidOperationException(
+                    $"Jwt:EncryptionKey must be exactly 32 bytes for A256KW. Current length: {encryptionKeyBytes.Length} bytes.");
+            }
+
             var encryptionKey = new SymmetricSecurityKey(encryptionKeyBytes);
             var encryptingCredentials = new EncryptingCredentials(
                 encryptionKey,
-                SecurityAlgorithms.Aes256KW,        // key-wrap algorithm
-                SecurityAlgorithms.Aes256CbcHmacSha512); // content encryption algorithm
+                SecurityAlgorithms.Aes256KW,              // key-wrap algorithm — needs 32-byte key
+                SecurityAlgorithms.Aes256CbcHmacSha512);  // content encryption — CEK auto-generated internally
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {
@@ -210,6 +220,85 @@ namespace AtsProject.Controllers.Authentication
             await _logger.Add($"User {userId} logged out");
 
             return Ok(new { message = "Logged out successfully" });
+        }
+
+        [HttpGet]
+        [Route("TestTokenRoundTrip")]
+        [AllowAnonymous]
+        public IActionResult TestTokenRoundTrip()
+        {
+            Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
+            var sb = new System.Text.StringBuilder();
+
+            string signingKeyString = _configuration["Jwt:Key"]!;
+            string encryptionKeyBase64 = _configuration["Jwt:EncryptionKey"]!;
+            string issuer = _configuration["Jwt:Issuer"]!;
+            string audience = _configuration["Jwt:Audience"]!;
+
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKeyString));
+            var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha512);
+
+            var encryptionKeyBytes = Convert.FromBase64String(encryptionKeyBase64);
+            sb.AppendLine($"Encryption key length: {encryptionKeyBytes.Length} bytes");
+
+            var encryptionKey = new SymmetricSecurityKey(encryptionKeyBytes);
+            var encryptingCredentials = new EncryptingCredentials(
+                encryptionKey,
+                SecurityAlgorithms.Aes256KW,
+                SecurityAlgorithms.Aes256CbcHmacSha512);
+
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, "test@example.com"),
+        new Claim(ClaimTypes.Name, "test@example.com")
+    };
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(claims),
+                Issuer = issuer,
+                Audience = audience,
+                Expires = DateTime.UtcNow.AddMinutes(30),
+                SigningCredentials = signingCredentials,
+                EncryptingCredentials = encryptingCredentials
+            };
+
+            var handler = new JwtSecurityTokenHandler();
+            var token = handler.CreateToken(tokenDescriptor);
+            string tokenString = handler.WriteToken(token);
+            sb.AppendLine("Generated token:");
+            sb.AppendLine(tokenString);
+
+            var validationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = issuer,
+                ValidAudience = audience,
+                IssuerSigningKey = signingKey,
+                TokenDecryptionKey = new SymmetricSecurityKey(encryptionKeyBytes),
+                //ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 },
+                ClockSkew = TimeSpan.FromMinutes(1)
+            };
+
+            try
+            {
+                var principal = handler.ValidateToken(tokenString, validationParameters, out _);
+                sb.AppendLine("✅ VALIDATION SUCCESS");
+                foreach (var claim in principal.Claims)
+                    sb.AppendLine($"  {claim.Type}: {claim.Value}");
+            }
+            catch (Exception ex)
+            {
+                sb.AppendLine("❌ VALIDATION FAILED");
+                sb.AppendLine(ex.GetType().Name);
+                sb.AppendLine(ex.Message);
+                sb.AppendLine(ex.StackTrace);
+            }
+
+            return Content(sb.ToString(), "text/plain");
         }
 
     }

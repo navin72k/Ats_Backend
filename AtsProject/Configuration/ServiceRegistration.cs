@@ -6,8 +6,10 @@ using AutoMapper;
 using BaseApplication.Dashboard;
 using BaseApplication.ItemList;
 using BaseApplication.ProfileData;
+using BusinessModelLayer.EntityDto;
 using BusinessService.IService;
 using BusinessService.Service;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +42,7 @@ namespace AtsProject.Configuration
             // Application helpers
             services.AddScoped<ItemList>();
             services.AddScoped<GetLogedUserProfile>();
+            services.AddScoped<IPasswordHasher<UserCredentials>, PasswordHasher<UserCredentials>>();
             return services;
         }
     }
