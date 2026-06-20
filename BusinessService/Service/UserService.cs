@@ -76,7 +76,7 @@ namespace BusinessService.Service
                 return new ResponseMessage { IsSuccess = false, Message = "User already exists" };
             }
             var entity = _mapper.Map<User>(user);
-            entity.Password = entity.FirstName;
+            //entity.Password = entity.FirstName;
             await _context.Users.AddAsync(entity);
             await _context.SaveChangesAsync();
 

@@ -122,7 +122,8 @@ namespace AtsProject.Controllers.Module.User
             }
             var data=_mapper.Map<UserDto>(request);
             var passwordHasher = new PasswordHasher<UserDto>();
-            data.Password = passwordHasher.HashPassword(data, request.FirstName);
+            var defaultPassword = request.FirstName;
+            data.Password = passwordHasher.HashPassword(data, defaultPassword);
             var response = await _userService.AddUser(data);
             if (response.IsSuccess)
             {

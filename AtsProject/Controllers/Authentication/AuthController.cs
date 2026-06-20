@@ -4,6 +4,7 @@ using AtsProject.Controllers.Authentication.Response;
 using AutoMapper;
 using BusinessModelLayer;
 using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.NonEntity;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
 using Microsoft.AspNetCore.Http;
@@ -15,7 +16,6 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-
 namespace AtsProject.Controllers.Authentication
 {
     
@@ -27,41 +27,46 @@ namespace AtsProject.Controllers.Authentication
         public readonly IMapper _mapper;
         private readonly ILoggerService _logger;
         private readonly IConfiguration _configuration;
-
-
-        public AuthController(IUserService userService, IMapper mapper, ILoggerService loggerService, IConfiguration configuration)
+        private readonly IPasswordHasher<UserCredentials> _passwordhasher;
+        private readonly IUserProfileCacheService _userProfileCache;
+        public AuthController(IUserService userService, IMapper mapper, ILoggerService loggerService, IConfiguration configuration, IPasswordHasher<UserCredentials> passwordhasher, IUserProfileCacheService userProfileCache)
         {
             _userService = userService;
             _mapper = mapper;
             _logger = loggerService;
             _configuration = configuration;
+            _passwordhasher = passwordhasher;
+            _userProfileCache = userProfileCache;
         }
 
 
         [HttpPost]
         [Route("Token")]
-        public async Task<ActionResult<AuthResponse>> GetToken(Login_Request loginRequest)
+        public async Task<ActionResult<AuthResponse>> GetToken(Login_Request loginRequest, CancellationToken ct)
         {
-            if (loginRequest.EmailId == null)
+            if (string.IsNullOrWhiteSpace(loginRequest.EmailId))
             {
-                return NotFound("Please enter email id for login");
+                return BadRequest("Please enter email id for login");
             }
-            if(loginRequest.Password == null)
+            if (string.IsNullOrWhiteSpace(loginRequest.Password))
             {
-                return NotFound("Please enter password");
+                return BadRequest("Please enter password");
             }
+
             var userdata=await _userService.GetUserCredentialsAsync(loginRequest.EmailId);
-            if (userdata.EmailId==null)
+            if (string.IsNullOrWhiteSpace(userdata.EmailId))
             {
                 await _logger.Add("User not found");
                 return BadRequest("Invalid user id or password.");
             }
 
-            var passwordHasher = new PasswordHasher<UserCredentials>();
+            var dummyHash = "AQAAAAIAAYagAAAAEDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDw==";
+            var verificationTarget = userdata?.Password ?? dummyHash;
 
-            var result = passwordHasher.VerifyHashedPassword(
-                userdata,
-                userdata.Password,
+
+            var result = _passwordhasher.VerifyHashedPassword(
+                userdata?? new UserCredentials(),
+                verificationTarget,
                 loginRequest.Password);
 
             if (result == PasswordVerificationResult.Failed)
@@ -70,10 +75,30 @@ namespace AtsProject.Controllers.Authentication
                 return BadRequest("Invalid user id or password.");
             }
 
+            //if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            //{
+            //    var newHash = _passwordHasher.HashPassword(userdata, loginRequest.Password);
+            //    await _userService.UpdatePasswordHash(userdata.UserId, newHash); // persist upgraded hash
+            //}
+
             // Token lifetime in minutes (configurable)
             var tokenLifetimeMinutes = _configuration.GetValue<int?>("Jwt:TokenLifetimeMinutes") ?? 1440; // default 1 day
 
             string token = CreateToken(userdata, tokenLifetimeMinutes);
+
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                var userprofile = await _userService.GetUerBaseProfileAsync(userdata.EmailId);
+                var profile = new UserProfileCache
+                {
+                    UserId = userprofile.Id,
+                    FullName = $"{userprofile.FirstName} {userprofile.LastName}",
+                    Email = userprofile.EmailId,
+                    Role = userprofile.UserRole
+                };
+
+                await _userProfileCache.SetAsync(userprofile.Id.ToString(), profile, ct);
+            }
 
             var utcNow = DateTime.UtcNow;
             var localNow = DateTime.Now;
@@ -91,7 +116,7 @@ namespace AtsProject.Controllers.Authentication
         }
         [HttpPost]
         [Route("ResetPassword")]
-        public async Task<ActionResult<ResponseMessage>> ResetPassword(ResetPassword resetPassword)
+        public async Task<ActionResult<ResponseMessage>> ResetPassword(ResetPassword resetPassword, CancellationToken ct)
         {
             try
             {
@@ -140,18 +165,51 @@ namespace AtsProject.Controllers.Authentication
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.Name,request.EmailId)
+                new Claim(ClaimTypes.NameIdentifier, request.EmailId.ToString()),
+                new Claim(ClaimTypes.Name, request.EmailId),
+                new Claim(ClaimTypes.Email, request.EmailId)
             };
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration.GetValue<string>("Jwt:Key")!));
-            var creds = new SigningCredentials(key,SecurityAlgorithms.HmacSha512);
-            var tokenDescription = new JwtSecurityToken(
-                issuer: _configuration.GetValue<string>("Jwt:Issuer"),
-                audience: _configuration.GetValue<string>("Jwt:Audience"),
-                claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(lifetimeMinutes),
-                signingCredentials:creds
-                );
-            return new JwtSecurityTokenHandler().WriteToken(tokenDescription);
+            // Signing (proves the token wasn't tampered with)
+            var signingKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+            var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha512);
+
+            // Encryption (hides the claim contents)
+            var encryptionKeyBytes = Convert.FromBase64String(_configuration["Jwt:EncryptionKey"]!); // 32 bytes
+            var encryptionKey = new SymmetricSecurityKey(encryptionKeyBytes);
+            var encryptingCredentials = new EncryptingCredentials(
+                encryptionKey,
+                SecurityAlgorithms.Aes256KW,        // key-wrap algorithm
+                SecurityAlgorithms.Aes256CbcHmacSha512); // content encryption algorithm
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(claims),
+                Issuer = _configuration["Jwt:Issuer"],
+                Audience = _configuration["Jwt:Audience"],
+                Expires = DateTime.UtcNow.AddMinutes(lifetimeMinutes),
+                SigningCredentials = signingCredentials,
+                EncryptingCredentials = encryptingCredentials
+            };
+
+            var handler = new JwtSecurityTokenHandler();
+            var token = handler.CreateToken(tokenDescriptor);
+            return handler.WriteToken(token);
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value; // from JWT claims
+            if (userId is null)
+            {
+                return Unauthorized();
+            }
+
+            await _userProfileCache.RemoveAsync(userId);
+            await _logger.Add($"User {userId} logged out");
+
+            return Ok(new { message = "Logged out successfully" });
         }
 
     }

@@ -26,6 +26,11 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    var signingKey = new SymmetricSecurityKey(
+        Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!));
+    var decryptionKey = new SymmetricSecurityKey(
+        Convert.FromBase64String(builder.Configuration["Jwt:EncryptionKey"]!));
+
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -34,11 +39,12 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = builder.Configuration["Jwt:Issuer"],
         ValidAudience = builder.Configuration["Jwt:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
-        ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 }
+        IssuerSigningKey = signingKey,
+        TokenDecryptionKey = decryptionKey,           // <-- missing piece
+        ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 },
+        ClockSkew = TimeSpan.FromMinutes(1)             // optional but recommended (default is 5 min)
     };
-    // ✅ Temporary debug — remove after fixing
+
     options.Events = new JwtBearerEvents
     {
         OnAuthenticationFailed = context =>
@@ -55,7 +61,6 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddAuthorization();
-
 // Register project services, DbContexts and mappings
 builder.Services.AddProjectServices(builder.Configuration);
 

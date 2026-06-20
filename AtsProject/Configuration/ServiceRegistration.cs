@@ -5,6 +5,7 @@ using ApplicationGate.DtoMapping;
 using AutoMapper;
 using BaseApplication.Dashboard;
 using BaseApplication.ItemList;
+using BaseApplication.ProfileData;
 using BusinessService.IService;
 using BusinessService.Service;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,7 @@ namespace AtsProject.Configuration
             services.AddScoped<ISpExecutor, SpExecutor>();
             // Business services
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IUserProfileCacheService, UserProfileCacheService>();
             services.AddScoped<ILoggerService, LoggerService>();
             services.AddScoped<IitemListService, ItemListService>();
             services.AddScoped<ICandidateService, CandidateService>();
@@ -37,6 +39,7 @@ namespace AtsProject.Configuration
             services.AddScoped<DashboardSummary>();
             // Application helpers
             services.AddScoped<ItemList>();
+            services.AddScoped<GetLogedUserProfile>();
             return services;
         }
     }
