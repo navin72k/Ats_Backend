@@ -13,6 +13,9 @@ namespace BusinessModelLayer.EntityDto
         public string EmailId {  get; set; }
         public string Password {  get; set; }
         public int UserRole {  get; set; }
+        public string Gender { get; set; }
+        public string COID { get; set; }
+        public string PhoneNo { get; set; }
 
     }
     public class UserCredentials

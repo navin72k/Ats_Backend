@@ -16,9 +16,9 @@ namespace ApplicationGate.DbContext
         {
             modelBuilder.Entity<Candidate>(entiry =>
             {
-                entiry.ToTable("Candidates");
-                entiry.HasKey(e => e.CandidateId);
-                entiry.Property(e => e.CandidateId).ValueGeneratedOnAdd();
+                entiry.ToTable("CANDIDATE");
+                entiry.HasKey(e => e.ID);
+                entiry.Property(e => e.ID).ValueGeneratedOnAdd();
             });
         }
     }

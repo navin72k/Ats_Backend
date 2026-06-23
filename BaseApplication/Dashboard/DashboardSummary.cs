@@ -26,10 +26,10 @@ namespace BaseApplication.Dashboard
             var candidateData = await _candidateService.GetAllCandidateAsync();
             var candidateSummary = new CandidateSummary
             {
-                Joined = candidateData.Count(x => x.CandidateStatus == 3),
-                Inprogress = candidateData.Count(x => x.CandidateStatus == 1),
-                Rejected = candidateData.Count(x => x.CandidateStatus == 2),
-                PendingCandidate = candidateData.Count(x => x.CandidateStatus == 0)
+                Joined = candidateData.Count(x => x.CANDIDATE_STATUS == "12"),
+                Inprogress = candidateData.Count(x => x.CANDIDATE_STATUS !="12"||x.CANDIDATE_STATUS!="3"||x.CANDIDATE_STATUS!="0"),
+                Rejected = candidateData.Count(x => x.CANDIDATE_STATUS == "3"),
+                PendingCandidate = candidateData.Count(x => x.CANDIDATE_STATUS == "0")
             };
             var jobSummary = new JobSummary
             {

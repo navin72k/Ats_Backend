@@ -4,6 +4,7 @@ using ApplicationGate.DbContext;
 using ApplicationGate.DtoMapping;
 using AutoMapper;
 using BaseApplication.Dashboard;
+using BaseApplication.FileStorage;
 using BaseApplication.ItemList;
 using BaseApplication.ProfileData;
 using BusinessModelLayer.EntityDto;
@@ -43,6 +44,7 @@ namespace AtsProject.Configuration
             services.AddScoped<ItemList>();
             services.AddScoped<GetLogedUserProfile>();
             services.AddScoped<IPasswordHasher<UserCredentials>, PasswordHasher<UserCredentials>>();
+            services.AddScoped<IFileService, FileService>();
             return services;
         }
     }

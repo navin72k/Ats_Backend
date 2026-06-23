@@ -28,7 +28,7 @@ namespace BusinessService.Service
         }
         public async Task<CandidateDto> GetCandiateByIdAsync(string id)
         {
-            var candidateData =await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CandidateId == id);
+            var candidateData =await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CID == id);
             return _mapper.Map<CandidateDto>(candidateData);
         }
         public async Task<ResponseMessage> AddCandidateAsync(CandidateDto candidateDto)
@@ -42,7 +42,7 @@ namespace BusinessService.Service
         public async Task<ResponseMessage> UpdateCandidateAsync(CandidateDto candidateDto)
         {
             if(candidateDto == null) return new ResponseMessage { Message = "Candidate data is null", IsSuccess = false };
-            var existingCandidate = await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CandidateId == candidateDto.CandidateId);
+            var existingCandidate = await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CID == candidateDto.CID);
             if (existingCandidate == null) return new ResponseMessage { Message = "Candidate not found", IsSuccess = false };
             _mapper.Map(candidateDto, existingCandidate);
             _candidateDbContext.candidates.Update(existingCandidate);
@@ -51,7 +51,7 @@ namespace BusinessService.Service
         }
         public async Task<ResponseMessage> DeleteCandidateAsync(string id)
         {
-            var existingCandidate = await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CandidateId == id);
+            var existingCandidate = await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CID == id);
             if (existingCandidate == null) return new ResponseMessage { Message = "Candidate not found", IsSuccess = false };
             _candidateDbContext.candidates.Remove(existingCandidate);
             await _candidateDbContext.SaveChangesAsync();

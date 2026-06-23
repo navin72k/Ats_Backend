@@ -1,0 +1,141 @@
+﻿using AtsProject.Configuration;
+using AtsProject.Controllers.Module.JobPosting.Request;
+using AtsProject.Controllers.Module.JobPosting.Response;
+using AutoMapper;
+using BusinessService.IService;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.Response;
+namespace AtsProject.Controllers.Module.JobPosting
+{
+    [Route("api/JobPosting")]
+    [ApiController]
+    public class JobPostingController : BaseController
+    {
+        private readonly IJobPostringService _postringService;
+        private readonly ILoggerService _logger;
+        private readonly IMapper _mapper;
+        public JobPostingController(IJobPostringService jobPostring, ILoggerService logger, IMapper mapper)
+        {
+            _postringService= jobPostring;
+            _logger= logger;
+            _mapper=mapper;
+        }
+        [HttpGet]
+        [Route("GetAll")]
+        public async Task<ActionResult<IEnumerable<JobPostingResponse>>> GetAllJobs()
+        {
+            try
+            {
+                await _logger.Add("Get Job Posting Api Fetching data from db");
+                var data =await _postringService.GetJobPostings();
+                if (data == null|| !data.Any())
+                {
+                    await _logger.Add("Get Job Posting Api not found data");
+                    return NotFound(data);
+                }
+                await _logger.Add("Get Job Posting Api Retrive Data Successfully");
+                var mappedData= _mapper.Map<IEnumerable<JobPostingResponse>>(data);
+                return Ok(mappedData);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpGet]
+        [Route("GetById")]
+        public async Task<ActionResult<JobPostingResponse>>GetById(int id)
+        {
+            try
+            {
+                await _logger.Add("Get Job Posting Api Fetching data from db");
+                var data = await _postringService.GetJobPostingById(id);
+                if (data == null)
+                {
+                    await _logger.Add("Get Job Posting Api not found data");
+                    return NotFound(data);
+                }
+                await _logger.Add("Get Job Posting Api Retrive Data Successfully");
+                var mappedData = _mapper.Map<JobPostingResponse>(data);
+                return Ok(mappedData);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpPost]
+        [Route("PostJob")]
+        public async Task<ActionResult<ResponseMessage>> PostJob(JobPostingPost jobPostingPost)
+        {
+            try
+            {
+                await _logger.Add("Posting new job.......");
+                var mappeddata= _mapper.Map<JobPostingDto>(jobPostingPost);
+                var result = await _postringService.PostJob(mappeddata);
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Job Posted successfully");
+                    return Ok(result);
+                }
+                await _logger.Add("Oops something went wrong");
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpPut]
+        [Route("UpdateJob")]
+        public async Task<ActionResult<ResponseMessage>>UpdateJobs(JobPostingPut jobPostingPut)
+        {
+            try
+            {
+                await _logger.Add("Updating job.......");
+                var mappeddata = _mapper.Map<JobPostingDto>(jobPostingPut);
+                var result = await _postringService.UpdateJob(mappeddata);
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Job Updated successfully");
+                    return Ok(result);
+                }
+                await _logger.Add("Oops something went wrong");
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpDelete]
+        [Route("DeleteJob")]
+        public async Task<ActionResult<ResponseMessage>>DeleteJob(int id)
+        {
+            try
+            {
+                await _logger.Add("Deleting job.......");
+                var result = await _postringService.DeleteJob(id);
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Job Deleted successfully");
+                    return Ok(result);
+                }
+                await _logger.Add("Oops something went wrong");
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+    }
+}

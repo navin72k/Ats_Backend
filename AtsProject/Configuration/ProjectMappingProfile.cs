@@ -19,7 +19,8 @@ namespace AtsProject.Configuration
                 typeof(Item_ListProfile).Assembly,           //BaseApplication profiles
                 typeof(CandidateProfile).Assembly,      //ApplicationGate profiles
                 typeof(JobApplicationProfile).Assembly,
-                typeof(InterviewScheduleProfile).Assembly
+                typeof(InterviewScheduleProfile).Assembly,
+                typeof(CandidateProfile).Assembly
             );
             return services;
         }

@@ -7,9 +7,11 @@ namespace ApplicationGate.Configuration
 {
     public static partial class Constant
     {
-        public const string Usp_ApproveJobPosting = "[dbo].[Usp_ApproveJobPosting]";
-        public const string Usp_GetPendingJobs = "[dbo].[Usp_GetPendingJobs]";
-        public const string Usp_JOB_POSTING_Crud = "[dbo].[Usp_JOB_POSTING_Crud]";
-        public const string Usp_MANAGE_CANDIDATE = "[dbo].[Usp_MANAGE_CANDIDATE]";
+        public const string Usp_ApproveJobPosting  = "[dbo].[Usp_ApproveJobPosting]";
+        public const string Usp_GetPendingJobs     = "[dbo].[Usp_GetPendingJobs]";
+        public const string Usp_JOB_POSTING_Crud   = "[dbo].[Usp_JOB_POSTING_Crud]";
+        public const string Usp_MANAGE_CANDIDATE   = "[dbo].[Usp_MANAGE_CANDIDATE]";
+        public const string Usp_CandidatesCrud     = "[dbo].[Usp_CandidatesCrud]";
+        public const string Usp_GetCandidates      = "[dbo].[Usp_GetCandidates]";
     }
 }
