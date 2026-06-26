@@ -13,5 +13,7 @@ namespace ApplicationGate.Configuration
         public const string Usp_MANAGE_CANDIDATE   = "[dbo].[Usp_MANAGE_CANDIDATE]";
         public const string Usp_CandidatesCrud     = "[dbo].[Usp_CandidatesCrud]";
         public const string Usp_GetCandidates      = "[dbo].[Usp_GetCandidates]";
+        public const string Usp_GetResumeUpload    = "[dbo].[Usp_GetResumeUpload]";
+        public const string Usp_ResumeUploadCrud   = "[dbo].[Usp_ResumeUploadCrud]";
     }
 }

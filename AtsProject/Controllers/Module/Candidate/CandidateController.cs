@@ -1,6 +1,9 @@
 ﻿using AtsProject.Configuration;
+using AtsProject.Controllers.Module.Candidate.Request;
 using AtsProject.Controllers.Module.Candidate.Response;
 using AutoMapper;
+using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.Response;
 using BusinessService.IService;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +22,8 @@ namespace AtsProject.Controllers.Module.Candidate
             _mapper= mapper;
             _loggerService= loggerService;
         }
+        [HttpGet]
+        [Route("GetAllCandidates")]
         public async Task<ActionResult<IEnumerable<CandidateResponse>>> GetCandidates()
         {
             try
@@ -41,7 +46,8 @@ namespace AtsProject.Controllers.Module.Candidate
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
-
+        [HttpGet]
+        [Route("GetCandidateById")]
         public async Task<ActionResult<CandidateResponse>> GetCandidateById(string cid)
         {
             try
@@ -59,6 +65,82 @@ namespace AtsProject.Controllers.Module.Candidate
                 return Ok(mappedCandidates);
             }
             catch (Exception ex)
+            {
+                await _loggerService.Add("Candidate Api Returning status code 500 (Internal server error)", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpPost]
+        [Route("AddCandidate")]
+        public async Task<ActionResult<ResponseMessage>>AddCandidate(CandidatePostRequest candidatePost)
+        {
+            try
+            {
+                if(candidatePost == null)
+                {
+                    await _loggerService.Add("No data found");
+                    return NotFound("No data found");
+                }
+                var mappedData = _mapper.Map<CandidateDto>(candidatePost);
+                var result = await _candidateService.AddCandidateAsync(mappedData);
+                if (result.IsSuccess)
+                {
+                    await _loggerService.Add("Candidate added successfully");
+                    return Ok(result);
+                }
+                await _loggerService.Add("Api gettign some issue",result.Message);
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _loggerService.Add("Candidate Api Returning status code 500 (Internal server error)", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpPut]
+        [Route("UpdateCandidate")]
+        public async Task<ActionResult<ResponseMessage>>UpdateCandidate(CandidatePuttRequest candidatePutt)
+        {
+            try
+            {
+                if (candidatePutt == null)
+                {
+                    await _loggerService.Add("No data found");
+                    return NotFound("No data found");
+                }
+                var mappedData = _mapper.Map<CandidateDto>(candidatePutt);
+                var result = await _candidateService.UpdateCandidateAsync(mappedData);
+                if (result.IsSuccess)
+                {
+                    await _loggerService.Add("Candidate Updated successfully");
+                    return Ok(result);
+                }
+                await _loggerService.Add("Api gettign some issue", result.Message);
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _loggerService.Add("Candidate Api Returning status code 500 (Internal server error)", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpDelete]
+        [Route("DeleteCandidate")]
+        public async Task<ActionResult<ResponseMessage>>DeleteCandidate(string cid)
+        {
+            try
+            {
+                if (cid == null) return NotFound("Please pass id");
+                var result=await _candidateService.DeleteCandidateAsync(cid);
+                if (result.IsSuccess)
+                {
+                    await _loggerService.Add("Candidate Deleted successfully");
+                    return Ok(result);
+                }
+                await _loggerService.Add("Api gettign some issue", result.Message);
+                return BadRequest(result);
+            }
+            catch(Exception ex)
             {
                 await _loggerService.Add("Candidate Api Returning status code 500 (Internal server error)", ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);

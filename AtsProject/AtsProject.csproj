@@ -29,6 +29,8 @@
 
   <ItemGroup>
     <Folder Include="Controllers\Module\Dashboard\Request\" />
+    <Folder Include="Controllers\Module\ResumeBank\Response\" />
+    <Folder Include="Controllers\Module\ResumeBank\Request\" />
   </ItemGroup>
 
 </Project>
