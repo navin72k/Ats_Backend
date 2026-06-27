@@ -6,8 +6,8 @@ namespace ApplicationGate.Entities
 {
     public class Department
     {
-        public int id {  get; set; }
-        public string DEPT_ID {  get; set; }
-        public string DEPT_NAME {  get; set; }
+        public int? id {  get; set; }
+        public string? DEPT_ID {  get; set; }
+        public string? DEPT_NAME {  get; set; }
     }
 }

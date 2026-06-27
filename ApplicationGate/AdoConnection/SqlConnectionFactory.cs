@@ -10,7 +10,7 @@ namespace ApplicationGate.AdoConnection
     public class SqlConnectionFactory(IConfiguration config, ILogger<SqlConnectionFactory> logger) : IDbConnectionFactory
     {
         private readonly string _connectionString =
-            config.GetConnectionString("Default")
+            config.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'Default' not found.");
 
         public async Task<SqlConnection> CreateOpenConnectionAsync(CancellationToken ct = default)

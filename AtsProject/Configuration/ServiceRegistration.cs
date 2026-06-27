@@ -45,6 +45,7 @@ namespace AtsProject.Configuration
             services.AddScoped<GetLogedUserProfile>();
             services.AddScoped<IPasswordHasher<UserCredentials>, PasswordHasher<UserCredentials>>();
             services.AddScoped<IFileService, FileService>();
+            services.AddScoped<IResumeService, ResumeService>();
             return services;
         }
     }

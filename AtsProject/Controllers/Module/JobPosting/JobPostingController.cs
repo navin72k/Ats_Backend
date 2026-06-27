@@ -71,7 +71,7 @@ namespace AtsProject.Controllers.Module.JobPosting
         }
         [HttpPost]
         [Route("PostJob")]
-        public async Task<ActionResult<ResponseMessage>> PostJob(JobPostingPost jobPostingPost)
+        public async Task<ActionResult<ResponseMessage>> PostJob([FromBody]JobPostingPost jobPostingPost)
         {
             try
             {
@@ -94,7 +94,7 @@ namespace AtsProject.Controllers.Module.JobPosting
         }
         [HttpPut]
         [Route("UpdateJob")]
-        public async Task<ActionResult<ResponseMessage>>UpdateJobs(JobPostingPut jobPostingPut)
+        public async Task<ActionResult<ResponseMessage>>UpdateJobs([FromBody]JobPostingPut jobPostingPut)
         {
             try
             {

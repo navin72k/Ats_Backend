@@ -20,10 +20,15 @@ namespace BaseApplication.FileStorage
             var folderpath=Path.Combine(_baseDirectory, folder);
             if(!Directory.Exists(folderpath))
                 Directory.CreateDirectory(folderpath);
-            // Generate a unique file name to avoid conflicts
-            var fileName = $"{file.FileName}_{Guid.NewGuid()}";
+            // 1. Separate the raw file name and the extension
+            var rawFileName = Path.GetFileNameWithoutExtension(file.FileName);
+            var extension = Path.GetExtension(file.FileName); // e.g., ".pdf" or ".docx"
+
+            // 2. Put the GUID *before* the extension
+            var fileName = $"{rawFileName}_{Guid.NewGuid()}{extension}";
             var fullPath = Path.Combine(folderpath, fileName);
-            using var stream=new FileStream(fullPath, FileMode.Create);
+
+            using var stream = new FileStream(fullPath, FileMode.Create);
             await file.CopyToAsync(stream);
             return new FileUploadResponse
             {

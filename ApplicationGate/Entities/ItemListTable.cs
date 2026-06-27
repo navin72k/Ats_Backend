@@ -6,9 +6,9 @@ namespace ApplicationGate.Entities
 {
     public class ItemListTable
     {
-        public int Id { get; set; }
-        public string ListType { get; set; }
-        public string Item { get; set; }
-        public string ItemDescription { get; set; }
+        public int? Id { get; set; }
+        public string? ListType { get; set; }
+        public string? Item { get; set; }
+        public string? ItemDescription { get; set; }
     }
 }

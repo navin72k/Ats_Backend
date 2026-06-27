@@ -7,8 +7,8 @@ namespace ApplicationGate.Entities
 {
     public class Designation
     {
-        public int Id { get; set; }
-        public string DES_Code {  get; set; }
-        public string DES_NAME {  get; set; }
+        public int? Id { get; set; }
+        public string? DES_Code {  get; set; }
+        public string? DES_NAME {  get; set; }
     }
 }

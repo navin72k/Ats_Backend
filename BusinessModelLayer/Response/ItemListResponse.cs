@@ -6,7 +6,7 @@ namespace BusinessModelLayer.Response
 {
     public class ItemListResponse
     {
-        public string id { get; set; }
-        public string Name { get; set; }
+        public string? id { get; set; }
+        public string? Name { get; set; }
     }
 }
