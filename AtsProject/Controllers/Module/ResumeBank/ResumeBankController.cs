@@ -3,9 +3,12 @@ using AtsProject.Controllers.Module.ResumeBank.Request;
 using AtsProject.Controllers.Module.ResumeBank.Response;
 using AutoMapper;
 using BaseApplication.FileStorage;
+using BaseApplication.ProfileData;
+using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.IO.Compression;
 using static BaseApplication.FileStorage.FileConstants;
@@ -19,12 +22,15 @@ namespace AtsProject.Controllers.Module.ResumeBank
         private readonly IMapper _mapper;
         private readonly IFileService _fileService;
         private readonly ILoggerService _logger;
-        public ResumeBankController(IResumeService resumeService, IMapper mapper, IFileService fileService, ILoggerService logger)
+        private readonly GetLogedUserProfile _getLogedUserProfile;
+
+        public ResumeBankController(IResumeService resumeService, IMapper mapper, IFileService fileService, ILoggerService logger, GetLogedUserProfile getLogedUserProfile)
         {
             _resumeService = resumeService;
             _mapper = mapper;
             _fileService = fileService;
             _logger = logger;
+            _getLogedUserProfile = getLogedUserProfile;
         }
         [HttpGet]
         [Route("GetAllResumes")]
@@ -109,13 +115,23 @@ namespace AtsProject.Controllers.Module.ResumeBank
                 }
                 var Upldfile= resumeUploadRequest?.File;
                 var fileextension = Path.GetExtension(Upldfile.FileName).ToLower();
-                var savedResumes = new List<FileUploadResponse>();
+               // var savedResumes = new List<FileUploadResponse>();
+                var BulkResumeUpload = new List<ResumeUploadDto>();
                 string Originalfilename = "", SavedPath = "", SavedFileName = "";
                 if(fileextension==".pdf" || fileextension == ".docx")
                 {
                     await _logger.Add("File Extracted successfully....");
                     var result = await _fileService.WriteFileAsync(Upldfile, Folders.Resumes);
-                    savedResumes.Add(result);
+                    BulkResumeUpload.Add(new ResumeUploadDto
+                    {
+                        Id = 0,
+                        ResumeName= result.FileName,
+                        StoragePath=result.FilePath,
+                        OriginalFileNAME= Upldfile.FileName,
+                        R_Status="U"
+                    });
+                    var savedResponse =await _resumeService.UploadResume(BulkResumeUpload, _getLogedUserProfile.GetUserId());
+                    return Ok(savedResponse);
                 }
                 else if(fileextension== ".zip")
                 {
@@ -141,7 +157,16 @@ namespace AtsProject.Controllers.Module.ResumeBank
                                     };
 
                                     var response = await _fileService.WriteFileAsync(mockFormFile, Folders.Resumes);
-                                    savedResumes.Add(response);
+                                    BulkResumeUpload.Add(new ResumeUploadDto
+                                    {
+                                        Id = 0,
+                                        ResumeName = response.FileName,
+                                        StoragePath = response.FilePath,
+                                        OriginalFileNAME = Upldfile.FileName,
+                                        R_Status = "U"
+                                    });
+                                    var savedResponse =await _resumeService.UploadResume(BulkResumeUpload, _getLogedUserProfile.GetUserId());
+                                    return Ok(savedResponse);
                                 }
                             }
                             else
@@ -164,5 +189,58 @@ namespace AtsProject.Controllers.Module.ResumeBank
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+        [HttpPut]
+        [Route("UpdateResumeStatus")]
+        public async Task<ActionResult> UpdateResumeStatus(List<int?> id)
+        {
+            try
+            {
+                var response = await _resumeService.UpdateResume(id, _getLogedUserProfile.GetUserId());
+                return Ok(response);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add("Get Resume Api returnign status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpDelete]
+        [Route("ClreaResumes")]
+        public async Task<ActionResult> ClearResume(List<int?> Id)
+        {
+            try
+            {
+                var response = await _resumeService.DeleteResumes(Id);
+                return Ok(response);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add("Get Resume Api returnign status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("DownloadResume")]
+        public async Task<ActionResult> DownloadResume(string savedname)
+        {
+            try
+            {
+                var fileByte = await _fileService.ReadFileAsync(Folders.Resumes, savedname);
+
+                var contentType = "application/octet-stream"; // generic binary
+                return File(fileByte, contentType, savedname); // returns file to client
+            }
+            catch (FileNotFoundException ex)
+            {
+                return NotFound(ex.Message); // 404 - file doesn't exist
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Get Resume Api returning status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
     }
 }

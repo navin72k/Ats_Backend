@@ -11,7 +11,7 @@ namespace BusinessService.IService
         Task<IEnumerable<ResumeUploadDto>> GetPendingResume();
         Task<ResumeUploadDto> GetResumeById(int id);
         Task<ResponseMessage> UploadResume(List<ResumeUploadDto> resumeUploads,string empid);
-        Task<ResponseMessage> UpdateResume(List<ResumeUploadDto> resumeUploads,string empid);
-        Task<ResponseMessage> DeleteResumes(List<ResumeUploadDto> resumeUploads);
+        Task<ResponseMessage> UpdateResume(List<int?> Id,string empid);
+        Task<ResponseMessage> DeleteResumes(List<int?> Id);
     }
 }

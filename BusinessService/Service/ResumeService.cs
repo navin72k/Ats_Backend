@@ -126,7 +126,7 @@ namespace BusinessService.Service
                 Message = cmd.GetOutputValue<string>("@ResponseMessage") ?? string.Empty
             };
         }
-        public async Task<ResponseMessage> UpdateResume(List<ResumeUploadDto> resumeUploads, string empid)
+        public async Task<ResponseMessage> UpdateResume(List<int?> Id, string empid)
         {
             DataTable dtable = new DataTable();
             dtable.Columns.Add("ID", typeof(int));
@@ -134,14 +134,14 @@ namespace BusinessService.Service
             dtable.Columns.Add("OriginalFileName", typeof(string));
             dtable.Columns.Add("FilePath", typeof(string));
             dtable.Columns.Add("ResumeStatus", typeof(string));
-            foreach (var item in resumeUploads)
+            foreach (var item in Id)
             {
                 dtable.Rows.Add(
-                    item.Id,
-                    item.ResumeName,
-                    item.OriginalFileNAME,
-                    item.StoragePath,
-                    item.R_Status
+                    item,
+                    "",
+                    "",
+                    "",
+                    ""
                 );
             }
             var cmd = new SpCommand
@@ -161,7 +161,7 @@ namespace BusinessService.Service
                 Message = cmd.GetOutputValue<string>("@ResponseMessage") ?? string.Empty
             };
         }
-        public async Task<ResponseMessage> DeleteResumes(List<ResumeUploadDto> resumeUploads)
+        public async Task<ResponseMessage> DeleteResumes(List<int?> Id)
         {
             DataTable dtable = new DataTable();
             dtable.Columns.Add("ID", typeof(int));
@@ -169,14 +169,14 @@ namespace BusinessService.Service
             dtable.Columns.Add("OriginalFileName", typeof(string));
             dtable.Columns.Add("FilePath", typeof(string));
             dtable.Columns.Add("ResumeStatus", typeof(string));
-            foreach (var item in resumeUploads)
+            foreach (var item in Id)
             {
                 dtable.Rows.Add(
-                    item.Id,
-                    item.ResumeName,
-                    item.OriginalFileNAME,
-                    item.StoragePath,
-                    item.R_Status
+                    item,
+                    "",
+                    "",
+                    "",
+                    ""
                 );
             }
             var cmd = new SpCommand

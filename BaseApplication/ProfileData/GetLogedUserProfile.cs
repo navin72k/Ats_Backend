@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace BaseApplication.ProfileData
 {
-    public class GetLogedUserProfile
+    public  class GetLogedUserProfile
     {
         private readonly IUserProfileCacheService _profileCache;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -34,6 +34,16 @@ namespace BaseApplication.ProfileData
 
             var profile = await _profileCache.GetAsync(userId.ToString());
             return profile ?? new UserProfileCache();
+        }
+        public string? GetUserId()
+        {
+            var userIdClaim = _httpContextAccessor.HttpContext?.User?
+                .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (userIdClaim is null || !int.TryParse(userIdClaim, out _))
+                return null;
+
+            return userIdClaim; // Already have it from the claim
         }
     }
 }
