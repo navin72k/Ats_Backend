@@ -14,5 +14,6 @@ namespace ApplicationGate.Entities
         public string? Gender { get; set; }
         public string? COID { get; set; }
         public string? PhoneNo { get; set; }
+        public bool? IsActive { get; set; }
     }
 }

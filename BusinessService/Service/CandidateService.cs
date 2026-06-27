@@ -9,12 +9,17 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using ApplicationGate.Entities;
+using ApplicationGate.Configuration;
+using ApplicationGate.AdoConnection;
+using Microsoft.Data.SqlClient;
+using System.Data;
 namespace BusinessService.Service
 {
     public class CandidateService: ICandidateService
     {
         private readonly CandidateDbContext _candidateDbContext;
         private readonly IMapper _mapper;
+        private readonly ISpExecutor _spExecutor;
         public CandidateService(CandidateDbContext candidateDbContext, IMapper mapper)
         {
             _candidateDbContext = candidateDbContext;
@@ -56,6 +61,55 @@ namespace BusinessService.Service
             _candidateDbContext.candidates.Remove(existingCandidate);
             await _candidateDbContext.SaveChangesAsync();
             return new ResponseMessage { Message = "Candidate deleted successfully", IsSuccess = true };
+        }
+        public async Task<ResponseMessage> RegisterNewCandidate(CandidateRegistrationDto candidateRegistration)
+        {
+            var cmd = new SpCommand
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandText = Constant.Usp_CandidateRegistration
+            };
+            cmd.AddParameter("@CandidateId", candidateRegistration.CandidateId);
+            cmd.AddParameter("@FullName", candidateRegistration.FullName);
+            cmd.AddParameter("@Email", candidateRegistration.Email);
+            cmd.AddParameter("@PhoneNo", candidateRegistration.PhoneNo);
+            cmd.AddParameter("@Password", candidateRegistration.Password);
+            cmd.AddParameter("@Action", "INSERT");
+            cmd.AddParameter("@ResponseMessage", null, ParamDirection.Output, DbType.String, 500);
+            cmd.AddParameter("@IsSucceed", null, ParamDirection.Output, DbType.Boolean);
+            await _spExecutor.ExecuteNonQueryAsync(cmd);
+            return new ResponseMessage
+            {
+                IsSuccess = cmd.GetOutputValue<bool>("@IsSucceed"),
+                Message = cmd.GetOutputValue<string>("@ResponseMessage") ?? string.Empty
+            };
+
+        }
+
+        public async Task<UserCredentials> GetCandidateCredentialsAsync(string emailid)
+        {
+            var cmd = new SpCommand
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandText = Constant.Usp_GetCandidateCred
+            };
+            cmd.AddParameter("@KeyWord", "LogCred");
+            cmd.AddParameter("@EmailId", emailid);
+            var result=await _spExecutor.ExecuteParametrizeCommandAsync(cmd);
+            UserCredentials credentials = new UserCredentials();
+            if (result!=null)
+            {
+                var row = result.Rows[0];
+
+                return new UserCredentials
+                {
+                    // 2. Map the columns safely handles DBNull
+                    EmailId = row["EmailId"] != DBNull.Value ? row["EmailId"].ToString() : null,
+                    Password = row["Password"] != DBNull.Value ? row["Password"].ToString() : null,
+                    IsActive = row["IsActive"] != DBNull.Value ? Convert.ToBoolean(row["IsActive"]) : null
+                };
+            }
+            return credentials;
         }
     }
 }

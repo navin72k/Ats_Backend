@@ -16,11 +16,13 @@ namespace BusinessModelLayer.EntityDto
         public string? Gender { get; set; }
         public string? COID { get; set; }
         public string? PhoneNo { get; set; }
+        public bool? IsActive { get; set; }
 
     }
     public class UserCredentials
     {
         public string? EmailId { get; set; }
         public string? Password { get; set; }
+        public bool? IsActive {  get; set; }
     }
 }

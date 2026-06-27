@@ -17,6 +17,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using BusinessService.IService;
+using BusinessModelLayer.Response;
 namespace AtsProject.Controllers.Authentication
 {
     
@@ -30,7 +32,9 @@ namespace AtsProject.Controllers.Authentication
         private readonly IConfiguration _configuration;
         private readonly IPasswordHasher<UserCredentials> _passwordhasher;
         private readonly IUserProfileCacheService _userProfileCache;
-        public AuthController(IUserService userService, IMapper mapper, ILoggerService loggerService, IConfiguration configuration, IPasswordHasher<UserCredentials> passwordhasher, IUserProfileCacheService userProfileCache)
+        private readonly ICandidateService _candidateService;
+        public AuthController(IUserService userService, IMapper mapper, ILoggerService loggerService, IConfiguration configuration, 
+            IPasswordHasher<UserCredentials> passwordhasher, IUserProfileCacheService userProfileCache, ICandidateService candidateService)
         {
             _userService = userService;
             _mapper = mapper;
@@ -38,12 +42,13 @@ namespace AtsProject.Controllers.Authentication
             _configuration = configuration;
             _passwordhasher = passwordhasher;
             _userProfileCache = userProfileCache;
+            _candidateService= candidateService;
         }
 
 
         [HttpPost]
         [Route("Token")]
-        public async Task<ActionResult<AuthResponse>> GetToken(Login_Request loginRequest, CancellationToken ct)
+        public async Task<ActionResult<AuthResponse>> GetToken(Login_Request loginRequest, CancellationToken ct,string IsAuthority)
         {
             if (string.IsNullOrWhiteSpace(loginRequest.EmailId))
             {
@@ -54,11 +59,24 @@ namespace AtsProject.Controllers.Authentication
                 return BadRequest("Please enter password");
             }
 
-            var userdata=await _userService.GetUserCredentialsAsync(loginRequest.EmailId);
+            var userdata = new UserCredentials();
+            if(IsAuthority=="Y")
+            {
+                userdata = await _userService.GetUserCredentialsAsync(loginRequest.EmailId);
+            }
+            else
+            {
+                userdata=await _candidateService.GetCandidateCredentialsAsync(loginRequest.EmailId);
+            }
             if (string.IsNullOrWhiteSpace(userdata.EmailId))
             {
                 await _logger.Add("User not found");
                 return BadRequest("Invalid user id or password.");
+            }
+            if (userdata.IsActive==false)
+            {
+                await _logger.Add("User is inactive");
+                return BadRequest("User is Inactive");
             }
 
             var dummyHash = "AQAAAAIAAYagAAAAEDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDw==";
@@ -299,6 +317,27 @@ namespace AtsProject.Controllers.Authentication
             }
 
             return Content(sb.ToString(), "text/plain");
+        }
+
+        [HttpPost]
+        [Route("RegisterCandidate")]
+        public async Task<ActionResult> RegisterCandidate(CandidateRegistrationRequest candidateRegistration)
+        {
+            try
+            {
+                var mappedData = _mapper.Map<CandidateRegistrationDto>(candidateRegistration);
+                var response =await _candidateService.RegisterNewCandidate(mappedData);
+                if (response.IsSuccess)
+                {
+                    return Ok(response);
+                }
+                return BadRequest(response);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add("Get Resume Api returnign status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
     }

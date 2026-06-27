@@ -1,9 +1,10 @@
-using AutoMapper;
-using BusinessService.IService;
-using BusinessService.Service;
-using BaseApplication.ItemList;
 using ApplicationGate.Configuration;
 using ApplicationGate.DtoMapping;
+using AtsProject.Controllers.Authentication;
+using AutoMapper;
+using BaseApplication.ItemList;
+using BusinessService.IService;
+using BusinessService.Service;
 
 
 namespace AtsProject.Configuration
@@ -20,7 +21,9 @@ namespace AtsProject.Configuration
                 typeof(CandidateProfile).Assembly,      //ApplicationGate profiles
                 typeof(JobApplicationProfile).Assembly,
                 typeof(InterviewScheduleProfile).Assembly,
-                typeof(CandidateProfile).Assembly
+                typeof(CandidateProfile).Assembly,
+                typeof(AuthMapperProfile).Assembly,
+                typeof(JobPostingProfile).Assembly
             );
             return services;
         }
