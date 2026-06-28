@@ -5,9 +5,9 @@ using BusinessModelLayer.EntityDto;
 
 namespace AtsProject.Controllers.Module.JobPosting
 {
-    public class JobPostingProfile:Profile
+    public class JobPostingMapProfile:Profile
     {
-        public JobPostingProfile()
+        public JobPostingMapProfile()
         {
             CreateMap<JobPostingPost, JobPostingDto>();
             CreateMap<JobPostingPut, JobPostingDto>();

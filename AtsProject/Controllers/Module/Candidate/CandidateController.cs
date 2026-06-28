@@ -2,11 +2,13 @@
 using AtsProject.Controllers.Module.Candidate.Request;
 using AtsProject.Controllers.Module.Candidate.Response;
 using AutoMapper;
+using BaseApplication.ProfileData;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 namespace AtsProject.Controllers.Module.Candidate
 {
     [Route("api/Candidates")]
@@ -16,11 +18,13 @@ namespace AtsProject.Controllers.Module.Candidate
         private readonly ICandidateService _candidateService;
         private readonly IMapper _mapper;
         private readonly ILoggerService _loggerService;
-        public CandidateController(ICandidateService candidateService, IMapper mapper, ILoggerService loggerService) 
+        private readonly GetLogedUserProfile _getLogedUserProfile;
+        public CandidateController(ICandidateService candidateService, IMapper mapper, ILoggerService loggerService, GetLogedUserProfile getLogedUserProfile) 
         {
             _candidateService= candidateService;
             _mapper= mapper;
             _loggerService= loggerService;
+            _getLogedUserProfile= getLogedUserProfile;
         }
         [HttpGet]
         [Route("GetAllCandidates")]
@@ -81,7 +85,15 @@ namespace AtsProject.Controllers.Module.Candidate
                     await _loggerService.Add("No data found");
                     return NotFound("No data found");
                 }
+                var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+                var loggedInEmail = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                
                 var mappedData = _mapper.Map<CandidateDto>(candidatePost);
+
+                if (userRole == "4")
+                {
+                    mappedData.RegistrationKey =Convert.ToInt32(_getLogedUserProfile.GetUserId());
+                }
                 var result = await _candidateService.AddCandidateAsync(mappedData);
                 if (result.IsSuccess)
                 {

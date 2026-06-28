@@ -47,7 +47,8 @@ namespace BusinessService.Service
             {
                 EmailId = userdata.EmailId,
                 Password = userdata.Password,
-                IsActive = userdata.IsActive
+                IsActive = userdata.IsActive,
+                UserRole=userdata.UserRole
             };
         }
         public async Task<UserDto> GetUserByIdAsync(int id)

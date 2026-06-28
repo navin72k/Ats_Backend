@@ -24,5 +24,6 @@ namespace BusinessModelLayer.EntityDto
         public string? EmailId { get; set; }
         public string? Password { get; set; }
         public bool? IsActive {  get; set; }
+        public int? UserRole { get; set; }
     }
 }

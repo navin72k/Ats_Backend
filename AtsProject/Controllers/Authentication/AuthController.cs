@@ -2,10 +2,13 @@
 using AtsProject.Controllers.Authentication.Request;
 using AtsProject.Controllers.Authentication.Response;
 using AutoMapper;
+using Azure.Core;
 using BusinessModelLayer;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.NonEntity;
 using BusinessModelLayer.Response;
+using BusinessModelLayer.Response;
+using BusinessService.IService;
 using BusinessService.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -17,8 +20,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using BusinessService.IService;
-using BusinessModelLayer.Response;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace AtsProject.Controllers.Authentication
 {
     
@@ -48,43 +50,37 @@ namespace AtsProject.Controllers.Authentication
 
         [HttpPost]
         [Route("Token")]
-        public async Task<ActionResult<AuthResponse>> GetToken(Login_Request loginRequest, CancellationToken ct,string IsAuthority)
+        public async Task<ActionResult<AuthResponse>> GetToken( Login_Request loginRequest, CancellationToken ct,[FromHeader(Name = "X-Is-Authority")] string isAuthority) // moved out of query string
         {
             if (string.IsNullOrWhiteSpace(loginRequest.EmailId))
-            {
                 return BadRequest("Please enter email id for login");
-            }
-            if (string.IsNullOrWhiteSpace(loginRequest.Password))
-            {
-                return BadRequest("Please enter password");
-            }
 
-            var userdata = new UserCredentials();
-            if(IsAuthority=="Y")
-            {
-                userdata = await _userService.GetUserCredentialsAsync(loginRequest.EmailId);
-            }
-            else
-            {
-                userdata=await _candidateService.GetCandidateCredentialsAsync(loginRequest.EmailId);
-            }
-            if (string.IsNullOrWhiteSpace(userdata.EmailId))
+            if (string.IsNullOrWhiteSpace(loginRequest.Password))
+                return BadRequest("Please enter password");
+
+            // Fetch credentials based on user type
+            UserCredentials? userdata = isAuthority == "Y"
+                ? await _userService.GetUserCredentialsAsync(loginRequest.EmailId)
+                : await _candidateService.GetCandidateCredentialsAsync(loginRequest.EmailId);
+
+            if (userdata is null || string.IsNullOrWhiteSpace(userdata.EmailId))
             {
                 await _logger.Add("User not found");
                 return BadRequest("Invalid user id or password.");
             }
+
             if (userdata.IsActive==false)
             {
                 await _logger.Add("User is inactive");
-                return BadRequest("User is Inactive");
+                return BadRequest("User is Inactive.");
             }
 
+            // Timing-safe: always run hash verify even if user not found
             var dummyHash = "AQAAAAIAAYagAAAAEDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDummyDw==";
-            var verificationTarget = userdata?.Password ?? dummyHash;
-
+            var verificationTarget = userdata.Password ?? dummyHash;
 
             var result = _passwordhasher.VerifyHashedPassword(
-                userdata?? new UserCredentials(),
+                userdata,
                 verificationTarget,
                 loginRequest.Password);
 
@@ -94,35 +90,40 @@ namespace AtsProject.Controllers.Authentication
                 return BadRequest("Invalid user id or password.");
             }
 
-            //if (result == PasswordVerificationResult.SuccessRehashNeeded)
-            //{
-            //    var newHash = _passwordHasher.HashPassword(userdata, loginRequest.Password);
-            //    await _userService.UpdatePasswordHash(userdata.UserId, newHash); // persist upgraded hash
-            //}
+            // Build cache profile
+            var profile = new UserProfileCache();
+            int userprofileid;
 
-            // Token lifetime in minutes (configurable)
-            var tokenLifetimeMinutes = _configuration.GetValue<int?>("Jwt:TokenLifetimeMinutes") ?? 1440; // default 1 day
-
-            string token = CreateToken(userdata, tokenLifetimeMinutes);
-
-            if (!string.IsNullOrWhiteSpace(token))
+            if (isAuthority == "Y")
             {
                 var userprofile = await _userService.GetUerBaseProfileAsync(userdata.EmailId);
-                var profile = new UserProfileCache
-                {
-                    UserId = userprofile.Id,
-                    FullName = $"{userprofile.FirstName} {userprofile.LastName}",
-                    Email = userprofile.EmailId,
-                    Role = userprofile.UserRole
-                };
-
-                await _userProfileCache.SetAsync(userprofile.Id.ToString(), profile, ct);
+                userprofileid = userprofile.Id??0;
+                profile.UserId = userprofile.Id;
+                profile.FullName = $"{userprofile.FirstName} {userprofile.LastName}";
+                profile.Email = userprofile.EmailId;
+                profile.Role = userprofile.UserRole;
+            }
+            else
+            {
+                var candidateinfo = await _candidateService.GetCandidateRegistrationAsync(userdata.EmailId);
+                userprofileid = candidateinfo.CandidateId ?? 0;
+                profile.UserId = candidateinfo.CandidateId;
+                profile.FullName = candidateinfo.FullName;
+                profile.Email = candidateinfo.Email;
+                profile.Role = candidateinfo.CRole;
             }
 
+            var tokenLifetimeMinutes = _configuration.GetValue<int?>("Jwt:TokenLifetimeMinutes") ?? 1440;
+
+            // FIX: store userId integer in claim so GetUserId() and cache key both match
+            string token = CreateToken(userdata, userprofileid, tokenLifetimeMinutes);
+
+            await _userProfileCache.SetAsync(userprofileid.ToString(), profile, ct); // key = "123"
+
             var utcNow = DateTime.UtcNow;
-            var localNow = DateTime.Now;
-            var loginOffset = DateTimeOffset.Now;
-            return new AuthResponse
+            var loginOffset = DateTimeOffset.UtcNow; // use UTC consistently
+
+            return Ok(new AuthResponse
             {
                 token = token,
                 LoginTime = utcNow,
@@ -131,7 +132,7 @@ namespace AtsProject.Controllers.Authentication
                 LoginTimeOffset = loginOffset,
                 ExpiryAtOffset = loginOffset.AddMinutes(tokenLifetimeMinutes),
                 TimeZoneId = TimeZoneInfo.Local.Id
-            };
+            });
         }
         [HttpPost]
         [Route("ResetPassword")]
@@ -180,13 +181,14 @@ namespace AtsProject.Controllers.Authentication
             }
         }
 
-        private string CreateToken(UserCredentials request, int lifetimeMinutes)
+        private string CreateToken(UserCredentials request, int userId, int lifetimeMinutes)
         {
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, request.EmailId.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
                 new Claim(ClaimTypes.Name, request.EmailId),
-                new Claim(ClaimTypes.Email, request.EmailId)
+                new Claim(ClaimTypes.Email, request.EmailId),
+                new Claim(ClaimTypes.Role, (request.UserRole ?? 0).ToString())
             };
 
             // Signing (proves the token wasn't tampered with)
@@ -326,6 +328,11 @@ namespace AtsProject.Controllers.Authentication
             try
             {
                 var mappedData = _mapper.Map<CandidateRegistrationDto>(candidateRegistration);
+
+                var passwordHasher = new PasswordHasher<CandidateRegistrationDto>();
+                var defaultPassword = candidateRegistration.Password;
+                mappedData.Password = passwordHasher.HashPassword(mappedData, defaultPassword);
+
                 var response =await _candidateService.RegisterNewCandidate(mappedData);
                 if (response.IsSuccess)
                 {

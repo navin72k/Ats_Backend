@@ -13,12 +13,12 @@ using ApplicationGate.Configuration;
 using Microsoft.Data.SqlClient;
 namespace BusinessService.Service
 {
-    public class JobPostringService:IJobPostringService
+    public class JobPostingService:IJobPostingService
     {
         private readonly JobPostingDbContext _jobPostingContext;
         private readonly IMapper _mapper;
         private readonly ISpExecutor _spExecutor;
-        public JobPostringService(JobPostingDbContext jobPostingContext, IMapper mapper, ISpExecutor spExecutor)
+        public JobPostingService(JobPostingDbContext jobPostingContext, IMapper mapper, ISpExecutor spExecutor)
         {
             _jobPostingContext = jobPostingContext;
             _mapper = mapper;
@@ -32,13 +32,13 @@ namespace BusinessService.Service
             return mappedjob;
         }
 
-        public async Task<JobApplicationDto> GetJobPostingById(int jobId)
+        public async Task<JobPostingDto> GetJobPostingById(int jobId)
         {
             var jobdata = await _jobPostingContext.jobPostings.Where(x => x.Id == jobId).FirstOrDefaultAsync();
-            var mappedjob=_mapper.Map<JobApplicationDto>(jobdata);
+            var mappedjob=_mapper.Map<JobPostingDto>(jobdata);
             return mappedjob;
         }
-        public async Task<ResponseMessage> PostJob(JobPostingDto jobPostingDto)
+        public async Task<ResponseMessage> PostJob(JobPostingDto jobPostingDto, string userid)
         {
             var cmd = new SpCommand
             {
@@ -63,9 +63,10 @@ namespace BusinessService.Service
             cmd.AddParameter("@CTCFROM", jobPostingDto.CTCFROM);
             cmd.AddParameter("@CTCTO", jobPostingDto.CTCTO);
             cmd.AddParameter("@EXP_YEAR", jobPostingDto.EXP_YEAR);
-            cmd.AddParameter("@User", "");
+            cmd.AddParameter("@User", userid);
             cmd.AddParameter("@ISACTIVE", jobPostingDto.ISACTIVE);
             cmd.AddParameter("@INTERVIEW_ROUNDS", jobPostingDto.INTERVIEW_ROUNDS);
+            cmd.AddParameter("@INTERVIEWERID", jobPostingDto.INTERVIEWERID);
             cmd.AddParameter("@ResponseMessage", null, ParamDirection.Output, DbType.String, 500);
             cmd.AddParameter("@IsSucceed", null, ParamDirection.Output, DbType.Boolean);
             await _spExecutor.ExecuteNonQueryAsync(cmd);
@@ -77,7 +78,7 @@ namespace BusinessService.Service
             };
 
         }
-        public async Task<ResponseMessage> UpdateJob(JobPostingDto jobPostingDto)
+        public async Task<ResponseMessage> UpdateJob(JobPostingDto jobPostingDto, string userid)
         {
             var cmd = new SpCommand
             {
@@ -103,7 +104,7 @@ namespace BusinessService.Service
             cmd.AddParameter("@CTCFROM", jobPostingDto.CTCFROM);
             cmd.AddParameter("@CTCTO", jobPostingDto.CTCTO);
             cmd.AddParameter("@EXP_YEAR", jobPostingDto.EXP_YEAR);
-            cmd.AddParameter("@User", "");
+            cmd.AddParameter("@User", userid);
             cmd.AddParameter("@ISACTIVE", jobPostingDto.ISACTIVE);
             cmd.AddParameter("@INTERVIEW_ROUNDS", jobPostingDto.INTERVIEW_ROUNDS);
             cmd.AddParameter("@ResponseMessage", null, ParamDirection.Output, DbType.String, 500);

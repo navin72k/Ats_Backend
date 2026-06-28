@@ -41,7 +41,7 @@ namespace BaseApplication.ProfileData
                 .FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (userIdClaim is null || !int.TryParse(userIdClaim, out _))
-                return null;
+                return "0";
 
             return userIdClaim; // Already have it from the claim
         }

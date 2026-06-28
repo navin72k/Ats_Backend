@@ -8,20 +8,23 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
+using BaseApplication.ProfileData;
 namespace AtsProject.Controllers.Module.JobPosting
 {
     [Route("api/JobPosting")]
     [ApiController]
     public class JobPostingController : BaseController
     {
-        private readonly IJobPostringService _postringService;
+        private readonly IJobPostingService _postringService;
         private readonly ILoggerService _logger;
         private readonly IMapper _mapper;
-        public JobPostingController(IJobPostringService jobPostring, ILoggerService logger, IMapper mapper)
+        private readonly GetLogedUserProfile _getLogedUser;
+        public JobPostingController(IJobPostingService jobPostring, ILoggerService logger, IMapper mapper, GetLogedUserProfile logedUserProfile)
         {
             _postringService= jobPostring;
             _logger= logger;
             _mapper=mapper;
+            _getLogedUser= logedUserProfile;
         }
         [HttpGet]
         [Route("GetAll")]
@@ -77,7 +80,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             {
                 await _logger.Add("Posting new job.......");
                 var mappeddata= _mapper.Map<JobPostingDto>(jobPostingPost);
-                var result = await _postringService.PostJob(mappeddata);
+                var result = await _postringService.PostJob(mappeddata, _getLogedUser.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _logger.Add("Job Posted successfully");
@@ -100,7 +103,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             {
                 await _logger.Add("Updating job.......");
                 var mappeddata = _mapper.Map<JobPostingDto>(jobPostingPut);
-                var result = await _postringService.UpdateJob(mappeddata);
+                var result = await _postringService.UpdateJob(mappeddata, _getLogedUser.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _logger.Add("Job Updated successfully");

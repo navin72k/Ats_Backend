@@ -5,12 +5,12 @@ using BusinessModelLayer.Response;
 using BusinessModelLayer.EntityDto;
 namespace BusinessService.IService
 {
-    public interface IJobPostringService
+    public interface IJobPostingService
     {
         Task<IEnumerable<JobPostingDto>> GetJobPostings();
-        Task<JobApplicationDto> GetJobPostingById(int jobId);
-        Task<ResponseMessage> PostJob(JobPostingDto jobPostingDto);
-        Task<ResponseMessage> UpdateJob(JobPostingDto jobPostingDto);
+        Task<JobPostingDto> GetJobPostingById(int jobId);
+        Task<ResponseMessage> PostJob(JobPostingDto jobPostingDto, string userid);
+        Task<ResponseMessage> UpdateJob(JobPostingDto jobPostingDto,string userid);
         Task<ResponseMessage> DeleteJob(int  jobId);
     }
 }

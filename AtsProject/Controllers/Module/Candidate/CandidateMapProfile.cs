@@ -5,9 +5,9 @@ using BusinessModelLayer.EntityDto;
 
 namespace AtsProject.Controllers.Module.Candidate
 {
-    public class CandidateProfile:Profile
+    public class CandidateMapProfile:Profile
     {
-        public CandidateProfile()
+        public CandidateMapProfile()
         {
             CreateMap<CandidateDto, CandidateResponse>();
             CreateMap<CandidatePostRequest, CandidateDto>();

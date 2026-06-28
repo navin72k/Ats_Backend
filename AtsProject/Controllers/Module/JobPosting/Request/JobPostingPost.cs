@@ -2,7 +2,7 @@
 {
     public class JobPostingPost
     {
-        public int Id { get; set; }
+        //public int Id { get; set; }
         public string JOB_CODE { get; set; }
         public string JOB_Title { get; set; }
         public string JOB_Description { get; set; }

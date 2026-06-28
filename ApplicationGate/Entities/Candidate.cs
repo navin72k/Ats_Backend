@@ -36,5 +36,6 @@ namespace ApplicationGate.Entities
         public DateTime? CREATED_DATE { get; set; }
         public DateTime? MODIFIED_DATE {  get; set; }
         public string? MODIFIED_BY {  get; set; }
+        public int? RegistrationKey { get; set; }
     }
 }

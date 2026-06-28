@@ -14,5 +14,6 @@ namespace BusinessService.IService
         Task<ResponseMessage> DeleteCandidateAsync(string id);
         Task<ResponseMessage> RegisterNewCandidate(CandidateRegistrationDto candidateRegistration);
         Task<UserCredentials> GetCandidateCredentialsAsync(string emailid);
+        Task<CandidateRegistrationDto> GetCandidateRegistrationAsync(string emailid);
     }
 }

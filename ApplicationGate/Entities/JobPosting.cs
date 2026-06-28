@@ -24,7 +24,7 @@ namespace ApplicationGate.Entities
         public string? STATUS { get; set; }
         public double? CTCFROM { get; set; }
         public double? CTCTO { get; set; }
-        public float? EXP_YEAR { get; set; }
+        public double? EXP_YEAR { get; set; }
         public string? APPROVEDBY { get; set; }
         public bool? ISACTIVE { get; set; }
         public int? INTERVIEW_ROUNDS { get; set; }

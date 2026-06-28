@@ -46,6 +46,7 @@ namespace AtsProject.Configuration
             services.AddScoped<IPasswordHasher<UserCredentials>, PasswordHasher<UserCredentials>>();
             services.AddScoped<IFileService, FileService>();
             services.AddScoped<IResumeService, ResumeService>();
+            services.AddScoped<IJobPostingService, JobPostingService>();
             return services;
         }
     }

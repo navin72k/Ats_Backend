@@ -12,5 +12,6 @@ namespace BusinessModelLayer.EntityDto
         public string? PhoneNo {  get; set; }
         public string? Password {  get; set; }
         public bool? IsActive {  get; set; }
+        public int? CRole {  get; set; }
     }
 }

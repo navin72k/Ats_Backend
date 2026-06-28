@@ -20,10 +20,11 @@ namespace BusinessService.Service
         private readonly CandidateDbContext _candidateDbContext;
         private readonly IMapper _mapper;
         private readonly ISpExecutor _spExecutor;
-        public CandidateService(CandidateDbContext candidateDbContext, IMapper mapper)
+        public CandidateService(CandidateDbContext candidateDbContext, IMapper mapper, ISpExecutor spExecutor)
         {
             _candidateDbContext = candidateDbContext;
             _mapper = mapper;
+            _spExecutor= spExecutor;
         }
         public async Task<IEnumerable<CandidateDto>> GetAllCandidateAsync()
         {
@@ -97,7 +98,7 @@ namespace BusinessService.Service
             cmd.AddParameter("@EmailId", emailid);
             var result=await _spExecutor.ExecuteParametrizeCommandAsync(cmd);
             UserCredentials credentials = new UserCredentials();
-            if (result!=null)
+            if (result!=null && result.Rows.Count > 0)
             {
                 var row = result.Rows[0];
 
@@ -106,10 +107,39 @@ namespace BusinessService.Service
                     // 2. Map the columns safely handles DBNull
                     EmailId = row["EmailId"] != DBNull.Value ? row["EmailId"].ToString() : null,
                     Password = row["Password"] != DBNull.Value ? row["Password"].ToString() : null,
-                    IsActive = row["IsActive"] != DBNull.Value ? Convert.ToBoolean(row["IsActive"]) : null
+                    IsActive = row["IsActive"] != DBNull.Value ? Convert.ToBoolean(row["IsActive"]) : null,
+                    UserRole = row["CRole"]!=DBNull.Value?Convert.ToInt32(row["CRole"].ToString()) :null
                 };
             }
             return credentials;
         }
+
+        public async Task<CandidateRegistrationDto> GetCandidateRegistrationAsync(string emailid)
+        {
+            var cmd = new SpCommand
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandText = Constant.Usp_GetCandidateCred
+            };
+            cmd.AddParameter("@KeyWord", "GetById");
+            cmd.AddParameter("@EmailId", emailid);
+            var result = await _spExecutor.ExecuteParametrizeCommandAsync(cmd);
+            if (result != null && result.Rows.Count > 0)
+            {
+                var row= result.Rows[0];
+                return new CandidateRegistrationDto
+                {
+                    CandidateId = row["CandidateId"] != DBNull.Value ? Convert.ToInt32(row["CandidateId"].ToString()) : null,
+                    FullName = row["FullName"]!=DBNull.Value? row["FullName"].ToString():null,
+                    Email = row["Email"] != DBNull.Value ? row["Email"].ToString():null,
+                    PhoneNo = row["PhoneNo"] != DBNull.Value ? row["PhoneNo"].ToString():null,
+                    Password = row["Password"]!=DBNull.Value? row["Password"].ToString():null,
+                    IsActive = row["IsActive"]!=DBNull.Value?Convert.ToBoolean(row["IsActive"].ToString()):null,
+                    CRole = row["CRole"]!=DBNull.Value? Convert.ToInt32(row["CRole"].ToString()):null
+                };
+            }
+            return new CandidateRegistrationDto();
+        }
+
     }
 }
