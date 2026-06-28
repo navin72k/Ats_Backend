@@ -77,5 +77,11 @@ namespace BaseApplication.ItemList
             return mappedData;
         }
 
+        public async Task<IEnumerable<ItemListResponse>> GetGenericListByType(string listtype)
+        {
+            var data = await _itemListService.GetGenericListByType(listtype);
+            var mappedData = _mapper.Map<IEnumerable<ItemListResponse>>(data);
+            return mappedData;
+        }
     }
 }

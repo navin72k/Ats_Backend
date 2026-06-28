@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 namespace BusinessService.IService
 {
     public interface IitemListService
@@ -16,6 +17,6 @@ namespace BusinessService.IService
         Task<IEnumerable<ItemListTableDto>> GetStateList();
         Task<IEnumerable<ItemListTableDto>> GetLocationList();
         Task<IEnumerable<ItemListTableDto>> GetCompanyList();
-
+        Task<IEnumerable<ItemListTableDto>> GetGenericListByType(string listtype);
     }
 }

@@ -6,7 +6,10 @@ using System.Collections.Generic;
 using System.Text;
 using ApplicationGate.DbContext;
 using Microsoft.EntityFrameworkCore;
-
+using ApplicationGate.AdoConnection;
+using System.Data;
+using Microsoft.Data.SqlClient;
+using ApplicationGate.Configuration;
 namespace BusinessService.Service
 {
     public class ItemListService: IitemListService
@@ -19,8 +22,10 @@ namespace BusinessService.Service
         private readonly DesignationDbContext _designationDb;
         private readonly SectionDbContext _sectionDb;
         private readonly LocationMasterDbContext _locationDb;
+        private readonly ISpExecutor _spExecutor;
         public ItemListService(ListItemDbContext listItemDbContext,IMapper mapper, CompanyInfoDbContext companyInfo, CountryDbContext countrylist
-            , DepartmentDbContext departmentDbContext, DesignationDbContext designationDbContext, SectionDbContext sectionDbContext, LocationMasterDbContext locationMasterDbContext)
+            , DepartmentDbContext departmentDbContext, DesignationDbContext designationDbContext, SectionDbContext sectionDbContext,
+            LocationMasterDbContext locationMasterDbContext, ISpExecutor spExecutor)
         {
             _dbContext=listItemDbContext;
             _mapper=mapper;
@@ -30,6 +35,7 @@ namespace BusinessService.Service
             _designationDb=designationDbContext;
             _sectionDb = sectionDbContext;
             _locationDb = locationMasterDbContext;
+            _spExecutor=spExecutor;
         }
         public async Task<IEnumerable<ItemListTableDto>> GetAll()
         {
@@ -162,6 +168,33 @@ namespace BusinessService.Service
                 });
             }
             return statelist;
+        }
+
+        public async Task<IEnumerable<ItemListTableDto>> GetGenericListByType(string listtype)
+        {
+            var cmd = new SpCommand
+            {
+                CommandType = CommandType.StoredProcedure,
+                CommandText = Constant.Usp_ListItem
+            };
+            cmd.AddParameter("@ListType", listtype);
+            var result=await _spExecutor.ExecuteParametrizeCommandAsync(cmd);
+            var listdata=new List<ItemListTableDto>();
+            if(result!=null || result.Rows.Count > 0)
+            {
+                foreach(DataRow item in result.Rows)
+                {
+                    listdata.Add(new ItemListTableDto
+                    {
+                        Id=item.Field<int>("id"),
+                        ListType= item.Field<string>("ListType"),
+                        Item=item.Field<string>("ITEM"),
+                        ItemDescription=item.Field<string>("ItemDescription")
+                    });
+                }
+                
+            }
+            return listdata;
         }
     }
 }

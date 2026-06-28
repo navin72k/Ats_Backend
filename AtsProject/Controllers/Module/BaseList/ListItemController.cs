@@ -203,5 +203,26 @@ namespace AtsProject.Controllers.Module.BaseList
             }
         }
 
+
+        [HttpGet]
+        [Route("GenericListById")]
+        public async Task<ActionResult> GenericListById( string listtype)
+        {
+            try
+            {
+                var data = await _itemList.GetGenericListByType(listtype);
+                if (data == null)
+                {
+                    await _logger.Add("Item List Get Generic List", "Api status code returning 404 (Not Found)");
+                    return StatusCode(StatusCodes.Status404NotFound, "Generic list not found");
+                }
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Item List Get Generic List", "Api status code returning status 500 (Internal server error)");
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
     }
 }
