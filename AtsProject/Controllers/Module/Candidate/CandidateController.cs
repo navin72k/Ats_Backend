@@ -2,6 +2,7 @@
 using AtsProject.Controllers.Module.Candidate.Request;
 using AtsProject.Controllers.Module.Candidate.Response;
 using AutoMapper;
+using BaseApplication.Candidate;
 using BaseApplication.ProfileData;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
@@ -15,13 +16,13 @@ namespace AtsProject.Controllers.Module.Candidate
     [ApiController]
     public class CandidateController : BaseController
     {
-        private readonly ICandidateService _candidateService;
+        private readonly CandidateBase _candidateBase;
         private readonly IMapper _mapper;
         private readonly ILoggerService _loggerService;
         private readonly GetLogedUserProfile _getLogedUserProfile;
-        public CandidateController(ICandidateService candidateService, IMapper mapper, ILoggerService loggerService, GetLogedUserProfile getLogedUserProfile) 
+        public CandidateController(CandidateBase candidatebase, IMapper mapper, ILoggerService loggerService, GetLogedUserProfile getLogedUserProfile) 
         {
-            _candidateService= candidateService;
+            _candidateBase = candidatebase;
             _mapper= mapper;
             _loggerService= loggerService;
             _getLogedUserProfile= getLogedUserProfile;
@@ -33,7 +34,7 @@ namespace AtsProject.Controllers.Module.Candidate
             try
             {
                 await _loggerService.Add("Fetching data from db");
-                var result = await _candidateService.GetAllCandidateAsync();
+                var result = await _candidateBase.GetAllCandidateBase();
                 if (result == null || result.Count() == 0)
                 {
                     await _loggerService.Add("Records not found");
@@ -57,7 +58,7 @@ namespace AtsProject.Controllers.Module.Candidate
             try
             {
                 await _loggerService.Add("Fetching data from db");
-                var result = await _candidateService.GetCandiateByIdAsync(cid);
+                var result = await _candidateBase.GetCandiateByIdBase(cid);
                 if (result == null)
                 {
                     await _loggerService.Add("Record not found");
@@ -94,7 +95,7 @@ namespace AtsProject.Controllers.Module.Candidate
                 {
                     mappedData.RegistrationKey =Convert.ToInt32(_getLogedUserProfile.GetUserId());
                 }
-                var result = await _candidateService.AddCandidateAsync(mappedData, _getLogedUserProfile.GetUserId());
+                var result = await _candidateBase.AddCandidateBase(mappedData,_getLogedUserProfile.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _loggerService.Add("Candidate added successfully");
@@ -121,7 +122,7 @@ namespace AtsProject.Controllers.Module.Candidate
                     return NotFound("No data found");
                 }
                 var mappedData = _mapper.Map<CandidateDto>(candidatePutt);
-                var result = await _candidateService.UpdateCandidateAsync(mappedData, _getLogedUserProfile.GetUserId());
+                var result = await _candidateBase.UpdateCandidateBase(mappedData,_getLogedUserProfile.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _loggerService.Add("Candidate Updated successfully");
@@ -143,7 +144,7 @@ namespace AtsProject.Controllers.Module.Candidate
             try
             {
                 if (cid == null) return NotFound("Please pass id");
-                var result=await _candidateService.DeleteCandidateAsync(cid);
+                var result = await _candidateBase.DeleteCandidateBase(cid);
                 if (result.IsSuccess)
                 {
                     await _loggerService.Add("Candidate Deleted successfully");

@@ -3,6 +3,7 @@ using ApplicationGate.Configuration;
 using ApplicationGate.DbContext;
 using ApplicationGate.DtoMapping;
 using AutoMapper;
+using BaseApplication.Candidate;
 using BaseApplication.Dashboard;
 using BaseApplication.FileStorage;
 using BaseApplication.ItemList;
@@ -49,6 +50,7 @@ namespace AtsProject.Configuration
             services.AddScoped<IResumeService, ResumeService>();
             services.AddScoped<IJobPostingService, JobPostingService>();
             services.AddScoped<JobApplicationBase>();
+            services.AddScoped<CandidateBase>();
             return services;
         }
     }

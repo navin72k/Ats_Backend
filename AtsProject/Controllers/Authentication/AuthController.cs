@@ -3,6 +3,7 @@ using AtsProject.Controllers.Authentication.Request;
 using AtsProject.Controllers.Authentication.Response;
 using AutoMapper;
 using Azure.Core;
+using BaseApplication.Candidate;
 using BusinessModelLayer;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.NonEntity;
@@ -34,9 +35,12 @@ namespace AtsProject.Controllers.Authentication
         private readonly IConfiguration _configuration;
         private readonly IPasswordHasher<UserCredentials> _passwordhasher;
         private readonly IUserProfileCacheService _userProfileCache;
-        private readonly ICandidateService _candidateService;
+       // private readonly ICandidateService _candidateService;
+        private readonly CandidateBase _candidateBase;
+
         public AuthController(IUserService userService, IMapper mapper, ILoggerService loggerService, IConfiguration configuration, 
-            IPasswordHasher<UserCredentials> passwordhasher, IUserProfileCacheService userProfileCache, ICandidateService candidateService)
+            IPasswordHasher<UserCredentials> passwordhasher, IUserProfileCacheService userProfileCache,
+            CandidateBase candidatebase)
         {
             _userService = userService;
             _mapper = mapper;
@@ -44,7 +48,8 @@ namespace AtsProject.Controllers.Authentication
             _configuration = configuration;
             _passwordhasher = passwordhasher;
             _userProfileCache = userProfileCache;
-            _candidateService= candidateService;
+            //_candidateService= candidateService;
+            _candidateBase= candidatebase;
         }
 
 
@@ -61,7 +66,7 @@ namespace AtsProject.Controllers.Authentication
             // Fetch credentials based on user type
             UserCredentials? userdata = isAuthority == "Y"
                 ? await _userService.GetUserCredentialsAsync(loginRequest.EmailId)
-                : await _candidateService.GetCandidateCredentialsAsync(loginRequest.EmailId);
+                : await _candidateBase.GetCandidateCredentialsBase(loginRequest.EmailId);//await _candidateService.GetCandidateCredentialsAsync(loginRequest.EmailId);
 
             if (userdata is null || string.IsNullOrWhiteSpace(userdata.EmailId))
             {
@@ -105,7 +110,7 @@ namespace AtsProject.Controllers.Authentication
             }
             else
             {
-                var candidateinfo = await _candidateService.GetCandidateRegistrationAsync(userdata.EmailId);
+                var candidateinfo = await _candidateBase.GetCandidateRegistrationBase(userdata.EmailId);//await _candidateService.GetCandidateRegistrationAsync(userdata.EmailId);
                 userprofileid = candidateinfo.CandidateId ?? 0;
                 profile.UserId = candidateinfo.CandidateId;
                 profile.FullName = candidateinfo.FullName;
@@ -333,7 +338,7 @@ namespace AtsProject.Controllers.Authentication
                 var defaultPassword = candidateRegistration.Password;
                 mappedData.Password = passwordHasher.HashPassword(mappedData, defaultPassword);
 
-                var response =await _candidateService.RegisterNewCandidate(mappedData);
+                var response = await _candidateBase.RegisterNewCandidateBase(mappedData);//_candidateService.RegisterNewCandidate(mappedData);
                 if (response.IsSuccess)
                 {
                     return Ok(response);
