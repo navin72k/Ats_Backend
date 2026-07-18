@@ -9,19 +9,21 @@ using System;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
 using BaseApplication.ProfileData;
+using BaseApplication.JobPosting;
 namespace AtsProject.Controllers.Module.JobPosting
 {
     [Route("api/JobPosting")]
     [ApiController]
     public class JobPostingController : BaseController
     {
-        private readonly IJobPostingService _postringService;
+        //private readonly IJobPostingService _postringService;
         private readonly ILoggerService _logger;
         private readonly IMapper _mapper;
         private readonly GetLogedUserProfile _getLogedUser;
-        public JobPostingController(IJobPostingService jobPostring, ILoggerService logger, IMapper mapper, GetLogedUserProfile logedUserProfile)
+        private readonly JobPostingBase _jobPostingBase;
+        public JobPostingController(JobPostingBase jobPosting, ILoggerService logger, IMapper mapper, GetLogedUserProfile logedUserProfile)
         {
-            _postringService= jobPostring;
+            _jobPostingBase = jobPosting;
             _logger= logger;
             _mapper=mapper;
             _getLogedUser= logedUserProfile;
@@ -33,7 +35,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             try
             {
                 await _logger.Add("Get Job Posting Api Fetching data from db");
-                var data =await _postringService.GetJobPostings();
+                var data =await _jobPostingBase.GetJobPostingsBase();
                 if (data == null|| !data.Any())
                 {
                     await _logger.Add("Get Job Posting Api not found data");
@@ -56,7 +58,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             try
             {
                 await _logger.Add("Get Job Posting Api Fetching data from db");
-                var data = await _postringService.GetJobPostingById(id);
+                var data = await _jobPostingBase.GetJobPostingByIdBase(id);
                 if (data == null)
                 {
                     await _logger.Add("Get Job Posting Api not found data");
@@ -80,7 +82,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             {
                 await _logger.Add("Posting new job.......");
                 var mappeddata= _mapper.Map<JobPostingDto>(jobPostingPost);
-                var result = await _postringService.PostJob(mappeddata, _getLogedUser.GetUserId());
+                var result = await _jobPostingBase.PostJobBase(mappeddata, _getLogedUser.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _logger.Add("Job Posted successfully");
@@ -103,7 +105,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             {
                 await _logger.Add("Updating job.......");
                 var mappeddata = _mapper.Map<JobPostingDto>(jobPostingPut);
-                var result = await _postringService.UpdateJob(mappeddata, _getLogedUser.GetUserId());
+                var result = await _jobPostingBase.UpdateJobBase(mappeddata, _getLogedUser.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _logger.Add("Job Updated successfully");
@@ -125,7 +127,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             try
             {
                 await _logger.Add("Deleting job.......");
-                var result = await _postringService.DeleteJob(id);
+                var result = await _jobPostingBase.DeleteJobBase(id);
                 if (result.IsSuccess)
                 {
                     await _logger.Add("Job Deleted successfully");

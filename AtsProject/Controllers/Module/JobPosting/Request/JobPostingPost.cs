@@ -24,6 +24,7 @@
         public string APPROVEDBY { get; set; }
         public bool ISACTIVE { get; set; }
         public int? INTERVIEW_ROUNDS { get; set; }
+        public string? INTERVIEWERID { get; set; }
     }
     public class JobPostingPut
     {
@@ -49,5 +50,6 @@
         public string APPROVEDBY { get; set; }
         public bool ISACTIVE { get; set; }
         public int? INTERVIEW_ROUNDS { get; set; }
+        public string? INTERVIEWERID { get; set; }
     }
 }
