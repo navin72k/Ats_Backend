@@ -7,11 +7,11 @@ using System.Collections.Generic;
 using System.Text;
 namespace BaseApplication.ItemList
 {
-    public class ItemList
+    public class ItemListBase
     {
         private readonly IitemListService _itemListService;
         private readonly IMapper _mapper;
-        public ItemList(IitemListService itemListService,IMapper mapper)
+        public ItemListBase(IitemListService itemListService,IMapper mapper)
         {
             _itemListService = itemListService;
             _mapper = mapper;

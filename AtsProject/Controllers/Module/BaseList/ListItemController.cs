@@ -10,9 +10,9 @@ namespace AtsProject.Controllers.Module.BaseList
     [Route("api/v1/BaseList")]
     public class ListItemController : BaseController
     {
-        public readonly ItemList _itemList;
+        public readonly ItemListBase _itemList;
         public readonly ILoggerService _logger;
-        public ListItemController(ItemList itemList, ILoggerService logger)
+        public ListItemController(ItemListBase itemList, ILoggerService logger)
         {
             _itemList = itemList;
             _logger = logger;

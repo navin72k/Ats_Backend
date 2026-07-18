@@ -1,0 +1,238 @@
+﻿using ApplicationGate.Entities;
+using BaseApplication.ItemList;
+using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.Response;
+using BusinessService.IService;
+using System;
+using System.Collections.Generic;
+using System.Text;
+namespace BaseApplication.JobApplication
+{
+    public class JobApplicationBase
+    {
+        private readonly IJobApplicationService _jobApplicationService;
+        private readonly IJobPostingService _jobPostingService;
+        private readonly ICandidateService _candidateService;
+        private readonly IitemListService _iitemListService;
+        private readonly ItemListBase _itemList;
+        public JobApplicationBase(IJobApplicationService jobApplicationService, IJobPostingService jobPostingService, ICandidateService candidateService, IitemListService iitemListService, ItemListBase itemListBase)
+        {
+            _jobApplicationService = jobApplicationService;
+            _jobPostingService = jobPostingService;
+            _candidateService = candidateService;
+            _iitemListService = iitemListService;
+            _itemList= itemListBase;
+        }
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationBase()
+        {
+            var jobappication = await _jobApplicationService.GetJobApplicationAsync();
+            if(jobappication!=null&& jobappication.Any())
+            {
+                var itemlist = await _itemList.GetListByListId("HrProcess");
+                var mappeddata = from ja in jobappication
+                                 join Item in itemlist
+                                 on ja.Status equals Item.id
+                                 select new JobApplicationDto
+                                 {
+                                     JobApplicationId=ja.JobApplicationId,
+                                     JobId=ja.JobId,
+                                     JobCode=ja.JobCode,
+                                     CandidateId = ja.CandidateId,
+                                     ResumeScore = ja.ResumeScore,
+                                     FinalInterviewScore = ja.FinalInterviewScore,
+                                     Status=Item.Name,
+                                     AppliedDate = ja.AppliedDate,
+                                     CreatedDate = ja.CreatedDate,
+                                     UpdatedDate = ja.UpdatedDate,
+                                     CreatedBy = ja.CreatedBy,
+                                     UpdatedBy = ja.UpdatedBy,
+                                 };
+                return mappeddata;
+            }
+            return jobappication;
+        }
+        public async Task<JobApplicationDto> GetJobApplicationByIdBase(int? id)
+        {
+            var jobappication = await _jobApplicationService.GetJobApplicationByIdAsync(id);
+            return jobappication;
+        }
+        public async Task<List<ResponseMessage>> AddJobApplicationBase(int JobId, List<string> CandidateId,string createdby)
+        {
+            List<ResponseMessage> responseMessage = new List<ResponseMessage>();
+
+            var jobdata = await _jobPostingService.GetJobPostingById(JobId);
+
+            if (jobdata == null)
+            {
+                responseMessage.Add(new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = "Job data not found."
+                });
+
+                return responseMessage;
+            }
+
+            if (CandidateId == null || !CandidateId.Any())
+            {
+                responseMessage.Add(new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = "No candidates selected."
+                });
+
+                return responseMessage;
+            }
+
+            foreach (var cid in CandidateId)
+            {
+                if (cid==null)
+                    continue;
+
+                var candidateData = await _candidateService.GetCandiateByIdAsync(cid);
+
+                if (candidateData == null)
+                {
+                    responseMessage.Add(new ResponseMessage
+                    {
+                        IsSuccess = false,
+                        Message = $"Candidate with ID {cid} not found."
+                    });
+
+                    continue;
+                }
+
+                JobApplicationDto jobApplication = new JobApplicationDto
+                {
+                    JobId = jobdata.Id,
+                    JobCode = jobdata.JOB_CODE,
+                    CandidateId = candidateData.CID,
+                    ResumeScore = 0,
+                    FinalInterviewScore = 0,
+                    Status = "0",
+                    CreatedDate = DateTime.Now,
+                    CreatedBy = createdby
+                };
+
+                var response = await _jobApplicationService.AddJobApplicationAsync(jobApplication);
+                responseMessage.Add(response);
+            }
+
+            return responseMessage;
+        }
+        public async Task<ResponseMessage> UpdateJobApplicationBase(JobApplicationDto jobApplicationDto)
+        {
+            var existingJobApplication = await _jobApplicationService
+                .GetJobApplicationByIdAsync(jobApplicationDto.JobApplicationId);
+
+            if (existingJobApplication == null)
+            {
+                return new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = "Job application not found."
+                };
+            }
+
+            // Preserve immutable fields
+            jobApplicationDto.CreatedBy = existingJobApplication.CreatedBy;
+            jobApplicationDto.CreatedDate = existingJobApplication.CreatedDate;
+
+            // Update audit fields
+            jobApplicationDto.UpdatedBy = jobApplicationDto.UpdatedBy;
+            jobApplicationDto.UpdatedDate = DateTime.Now;
+
+            return await _jobApplicationService.UpdateJobApplicationAsync(jobApplicationDto);
+        }
+        public async Task<ResponseMessage> DeleteJobApplicationAsync(int id)
+        {
+            var response = await _jobApplicationService.DeleteJobApplicationAsync(id);
+            return response;
+        }
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByStatusBase(int jobid, string status)
+        {
+            var itemlist = await _itemList.GetListByListId("HrProcess");
+            var statusid = itemlist.Where(li => li.Name == status).Select(li => li.id).FirstOrDefault();
+            var jobapplicationlist = await _jobApplicationService.GetJobApplicationByStatus(jobid, statusid);
+            if(jobapplicationlist!=null && jobapplicationlist.Any())
+            {
+                var mappeddata = from ja in jobapplicationlist
+                                 join Item in itemlist
+                                 on ja.Status equals Item.id
+                                 select new JobApplicationDto
+                                 {
+                                     JobApplicationId = ja.JobApplicationId,
+                                     JobId = ja.JobId,
+                                     JobCode = ja.JobCode,
+                                     CandidateId = ja.CandidateId,
+                                     ResumeScore = ja.ResumeScore,
+                                     FinalInterviewScore = ja.FinalInterviewScore,
+                                     Status = Item.Name,
+                                     AppliedDate = ja.AppliedDate,
+                                     CreatedDate = ja.CreatedDate,
+                                     UpdatedDate = ja.UpdatedDate,
+                                     CreatedBy = ja.CreatedBy,
+                                     UpdatedBy = ja.UpdatedBy,
+                                 };
+                return mappeddata;
+            }
+            return jobapplicationlist;
+        }
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobIdBase(int jobId)
+        {
+            var itemlist = await _itemList.GetListByListId("HrProcess");
+            var jobapplicationlist = await _jobApplicationService.GetJobApplicationByJobId(jobId);
+            if (jobapplicationlist != null && jobapplicationlist.Any())
+            {
+                var mappeddata = from ja in jobapplicationlist
+                                 join Item in itemlist
+                                 on ja.Status equals Item.id
+                                 select new JobApplicationDto
+                                 {
+                                     JobApplicationId = ja.JobApplicationId,
+                                     JobId = ja.JobId,
+                                     JobCode = ja.JobCode,
+                                     CandidateId = ja.CandidateId,
+                                     ResumeScore = ja.ResumeScore,
+                                     FinalInterviewScore = ja.FinalInterviewScore,
+                                     Status = Item.Name,
+                                     AppliedDate = ja.AppliedDate,
+                                     CreatedDate = ja.CreatedDate,
+                                     UpdatedDate = ja.UpdatedDate,
+                                     CreatedBy = ja.CreatedBy,
+                                     UpdatedBy = ja.UpdatedBy,
+                                 };
+                return mappeddata;
+            }
+            return jobapplicationlist;
+        }
+        public async Task<JobApplicationProcessSummary> GetJobApplicationSummary(int jobid)
+        {
+            var jobapplicationlist = await _jobApplicationService.GetJobApplicationByJobId(jobid);
+
+            if (jobapplicationlist == null || !jobapplicationlist.Any())
+                return new JobApplicationProcessSummary();
+
+            var statusCount = jobapplicationlist
+                .GroupBy(x => x.Status)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            return new JobApplicationProcessSummary
+            {
+                Stagged = statusCount.GetValueOrDefault("0"),
+                Inprogress = statusCount.GetValueOrDefault("1"),
+                Shortlist = statusCount.GetValueOrDefault("2"),
+                Reject = statusCount.GetValueOrDefault("3"),
+                InterviewProcess = statusCount.GetValueOrDefault("4"),
+                HrProcess = statusCount.GetValueOrDefault("5"),
+                OfferLetterRelease = statusCount.GetValueOrDefault("6"),
+                WaitingForApproval = statusCount.GetValueOrDefault("7"),
+                Approved = statusCount.GetValueOrDefault("8"),
+                OfferLetterSend = statusCount.GetValueOrDefault("9"),
+                OfferLetterAccepted = statusCount.GetValueOrDefault("10"),
+                OfferRejecetd = statusCount.GetValueOrDefault("11"),
+                Joined = statusCount.GetValueOrDefault("12")
+            };
+        }
+    }
+}

@@ -7,18 +7,16 @@ namespace ApplicationGate.Entities
     public class JobApplication
     {
         public int? JobApplicationId { get; set; }
+        public int? JobId { get; set; }
         public string? JobCode { get; set; }
-        public string? JobTitle { get; set; }
-        public string? JobDescription { get; set; }
-        public string? JobLocation { get; set; }
-        public string? JobType { get; set; }
-        public int? NoOfOpenings { get; set; }
-        public double? Experience { get; set; }
+        public string? CandidateId {  get; set; }
+        public decimal? ResumeScore { get; set; }
+        public decimal? FinalInterviewScore {  get; set; }
+        public string? Status { get; set; }
+        public DateTime? AppliedDate { get; set; }
         public DateTime? CreatedDate { get; set; }
         public string? CreatedBy { get; set; }
-        public DateTime? ExpiryDate { get; set; }
-        public DateTime? ModifiedDate { get; set; }
-        public string? ModifiedBy { get; set; }
-        public int? JobStatus { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+        public string? UpdatedBy { get; set; }
     }
 }

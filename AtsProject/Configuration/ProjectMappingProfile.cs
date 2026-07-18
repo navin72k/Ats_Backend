@@ -28,7 +28,8 @@ namespace AtsProject.Configuration
                 typeof(AuthMapperProfile).Assembly,
                 typeof(JobPostingProfile).Assembly,
                 typeof(ResumeMapperProfile).Assembly,
-                typeof(JobPostingMapProfile).Assembly
+                typeof(JobPostingMapProfile).Assembly,
+                typeof(JobApplicationProfile).Assembly
             );
             return services;
         }

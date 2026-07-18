@@ -27,7 +27,7 @@ namespace BusinessService.Service
             var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
             return mappdedJobApplicationList;
         }
-        public async Task<JobApplicationDto> GetJobApplicationByIdAsync(int id)
+        public async Task<JobApplicationDto> GetJobApplicationByIdAsync(int? id)
         {
             var jobApplicationData = await _jobApplicationDbContext.jobApplications.FirstOrDefaultAsync(j =>j.JobApplicationId == id);
             return _mapper.Map<JobApplicationDto>(jobApplicationData);
@@ -57,6 +57,18 @@ namespace BusinessService.Service
             _jobApplicationDbContext.jobApplications.Remove(existingJobApplication);
             await _jobApplicationDbContext.SaveChangesAsync();
             return new ResponseMessage { IsSuccess = true, Message = "Job application deleted successfully." };
+        }
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByStatus(int jobid, string status)
+        {
+            var JodApplicationList = await _jobApplicationDbContext.jobApplications.Where(jb => jb.JobId == jobid && jb.Status == status).ToListAsync();
+            var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
+            return mappdedJobApplicationList;
+        }
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobId(int jobId)
+        {
+            var JodApplicationList = await _jobApplicationDbContext.jobApplications.Where(jb => jb.JobId == jobId).ToListAsync();
+            var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
+            return mappdedJobApplicationList;
         }
     }
 }

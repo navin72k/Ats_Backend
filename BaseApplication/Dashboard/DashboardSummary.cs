@@ -12,18 +12,22 @@ namespace BaseApplication.Dashboard
         private readonly IInterviewScheduleService _interviewScheduleService;
         private readonly IJobApplicationService _jobApplicationService;
         private readonly ICandidateService _candidateService;
-        public DashboardSummary(IInterviewScheduleService interviewScheduleService, IJobApplicationService jobApplicationService, ICandidateService candidateService)
+        private readonly IJobPostingService _jobPostingService;
+        public DashboardSummary(IInterviewScheduleService interviewScheduleService, IJobApplicationService jobApplicationService, 
+            ICandidateService candidateService, IJobPostingService jobPostingService)
         {
             _interviewScheduleService = interviewScheduleService;
             _jobApplicationService = jobApplicationService;
             _candidateService = candidateService;
+            _jobPostingService = jobPostingService;
         }
 
         public async Task<GetDashboardSummaryDbo> GetDashboardSummaryAsync()
         {
             var interviewData = await _interviewScheduleService.GetInterviewScheduleAsync();
-            var jobData = await _jobApplicationService.GetJobApplicationAsync();
+            var jobApplication = await _jobApplicationService.GetJobApplicationAsync();
             var candidateData = await _candidateService.GetAllCandidateAsync();
+            var jobData = await _jobPostingService.GetJobPostings();
             var candidateSummary = new CandidateSummary
             {
                 Joined = candidateData.Count(x => x.CANDIDATE_STATUS == "12"),
@@ -33,9 +37,9 @@ namespace BaseApplication.Dashboard
             };
             var jobSummary = new JobSummary
             {
-                ClosedJob=jobData.Count(x=> (x.ExpiryDate ?? DateTime.MinValue).Date < DateTime.Today && x.JobStatus==1),
-                OpenedJob = jobData.Count(x => (x.ExpiryDate ?? DateTime.MinValue).Date >= DateTime.Today && x.JobStatus==1),
-                PendingJob = jobData.Count(x => x.JobStatus == 0)
+                ClosedJob=jobData.Count(x=> (x.EndDate ?? DateTime.MinValue).Date < DateTime.Today && x.STATUS == "A"),
+                OpenedJob = jobData.Count(x => (x.EndDate ?? DateTime.MinValue).Date >= DateTime.Today && x.STATUS == "A"),
+                PendingJob = jobData.Count(x => x.STATUS == "U")
             };
             var interviewSummary = new InterviewSummary
             {

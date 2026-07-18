@@ -6,6 +6,7 @@ using AutoMapper;
 using BaseApplication.Dashboard;
 using BaseApplication.FileStorage;
 using BaseApplication.ItemList;
+using BaseApplication.JobApplication;
 using BaseApplication.ProfileData;
 using BusinessModelLayer.EntityDto;
 using BusinessService.IService;
@@ -41,12 +42,13 @@ namespace AtsProject.Configuration
             services.AddScoped<IJobApplicationService, JobApplicationService>();
             services.AddScoped<DashboardSummary>();
             // Application helpers
-            services.AddScoped<ItemList>();
+            services.AddScoped<ItemListBase>();
             services.AddScoped<GetLogedUserProfile>();
             services.AddScoped<IPasswordHasher<UserCredentials>, PasswordHasher<UserCredentials>>();
             services.AddScoped<IFileService, FileService>();
             services.AddScoped<IResumeService, ResumeService>();
             services.AddScoped<IJobPostingService, JobPostingService>();
+            services.AddScoped<JobApplicationBase>();
             return services;
         }
     }

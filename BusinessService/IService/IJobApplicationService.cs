@@ -8,9 +8,11 @@ namespace BusinessService.IService
     public interface IJobApplicationService
     {
         Task<IEnumerable<JobApplicationDto>> GetJobApplicationAsync();
-        Task<JobApplicationDto> GetJobApplicationByIdAsync(int id);
+        Task<JobApplicationDto> GetJobApplicationByIdAsync(int? id);
         Task<ResponseMessage> AddJobApplicationAsync(JobApplicationDto jobApplicationDto);
         Task<ResponseMessage> UpdateJobApplicationAsync(JobApplicationDto jobApplicationDto);
         Task<ResponseMessage> DeleteJobApplicationAsync(int id);
+        Task<IEnumerable<JobApplicationDto>> GetJobApplicationByStatus(int jobid, string status);
+        Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobId(int  jobId);
     }
 }
