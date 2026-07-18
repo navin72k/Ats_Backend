@@ -9,8 +9,8 @@ namespace BusinessService.IService
     {
         Task<IEnumerable<CandidateDto>> GetAllCandidateAsync();
         Task<CandidateDto> GetCandiateByIdAsync(string id);
-        Task<ResponseMessage> AddCandidateAsync(CandidateDto candidateDto);
-        Task<ResponseMessage> UpdateCandidateAsync(CandidateDto candidateDto);
+        Task<ResponseMessage> AddCandidateAsync(CandidateDto candidateDto,string userid);
+        Task<ResponseMessage> UpdateCandidateAsync(CandidateDto candidateDto,string userid);
         Task<ResponseMessage> DeleteCandidateAsync(string id);
         Task<ResponseMessage> RegisterNewCandidate(CandidateRegistrationDto candidateRegistration);
         Task<UserCredentials> GetCandidateCredentialsAsync(string emailid);

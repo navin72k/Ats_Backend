@@ -94,7 +94,7 @@ namespace AtsProject.Controllers.Module.Candidate
                 {
                     mappedData.RegistrationKey =Convert.ToInt32(_getLogedUserProfile.GetUserId());
                 }
-                var result = await _candidateService.AddCandidateAsync(mappedData);
+                var result = await _candidateService.AddCandidateAsync(mappedData, _getLogedUserProfile.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _loggerService.Add("Candidate added successfully");
@@ -121,7 +121,7 @@ namespace AtsProject.Controllers.Module.Candidate
                     return NotFound("No data found");
                 }
                 var mappedData = _mapper.Map<CandidateDto>(candidatePutt);
-                var result = await _candidateService.UpdateCandidateAsync(mappedData);
+                var result = await _candidateService.UpdateCandidateAsync(mappedData, _getLogedUserProfile.GetUserId());
                 if (result.IsSuccess)
                 {
                     await _loggerService.Add("Candidate Updated successfully");

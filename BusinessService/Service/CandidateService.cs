@@ -37,23 +37,85 @@ namespace BusinessService.Service
             var candidateData =await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CID == id);
             return _mapper.Map<CandidateDto>(candidateData);
         }
-        public async Task<ResponseMessage> AddCandidateAsync(CandidateDto candidateDto)
+        public async Task<ResponseMessage> AddCandidateAsync(CandidateDto candidateDto, string userid)
         {
-            if(candidateDto == null) return new ResponseMessage { Message = "Candidate data is null", IsSuccess = false };
-            var candidateEntity = _mapper.Map<Candidate>(candidateDto);
-            await _candidateDbContext.candidates.AddAsync(candidateEntity);
-            await _candidateDbContext.SaveChangesAsync();
-            return new ResponseMessage { Message = "Candidate added successfully", IsSuccess = true };
+            if (candidateDto == null)
+                return new ResponseMessage { Message = "Candidate data is null", IsSuccess = false };
+
+            try
+            {
+                var candidateEntity = _mapper.Map<Candidate>(candidateDto);
+                candidateEntity.CID = await GenerateCandidateIdAsync();
+                candidateEntity.CREATED_DATE = DateTime.Now;
+                candidateEntity.CREATED_BY = userid;
+
+                await _candidateDbContext.candidates.AddAsync(candidateEntity);
+                await _candidateDbContext.SaveChangesAsync();
+
+                return new ResponseMessage { Message = "Candidate added successfully", IsSuccess = true };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseMessage { Message = ex.Message, IsSuccess = false }; // was true — bug
+            }
         }
-        public async Task<ResponseMessage> UpdateCandidateAsync(CandidateDto candidateDto)
+
+        private async Task<string> GenerateCandidateIdAsync()
         {
-            if(candidateDto == null) return new ResponseMessage { Message = "Candidate data is null", IsSuccess = false };
-            var existingCandidate = await _candidateDbContext.candidates.FirstOrDefaultAsync(c => c.CID == candidateDto.CID);
-            if (existingCandidate == null) return new ResponseMessage { Message = "Candidate not found", IsSuccess = false };
-            _mapper.Map(candidateDto, existingCandidate);
-            _candidateDbContext.candidates.Update(existingCandidate);
-            await _candidateDbContext.SaveChangesAsync();
-            return new ResponseMessage { Message = "Candidate updated successfully", IsSuccess = true };
+            const string prefix = "CID";
+
+            var lastCid = await _candidateDbContext.candidates
+                .Where(c => c.CID != null && c.CID.StartsWith(prefix))
+                .OrderByDescending(c => c.ID)
+                .Select(c => c.CID)
+                .FirstOrDefaultAsync();
+
+            int nextNumber = 1; // default start -> CID001
+
+            if (!string.IsNullOrEmpty(lastCid))
+            {
+                var numericPart = lastCid.Substring(prefix.Length); // e.g. "001" from "CID001"
+                if (int.TryParse(numericPart, out int lastNumber))
+                {
+                    nextNumber = lastNumber + 1;
+                }
+            }
+
+            return $"{prefix}{nextNumber:D3}"; // CID001, CID002, ... CID010, CID100, etc.
+        }
+        public async Task<ResponseMessage> UpdateCandidateAsync(CandidateDto candidateDto, string userid)
+        {
+            if (candidateDto == null)
+                return new ResponseMessage { Message = "Candidate data is null", IsSuccess = false };
+
+            if (string.IsNullOrWhiteSpace(candidateDto.CID))
+                return new ResponseMessage { Message = "CID is required", IsSuccess = false };
+
+            if (string.IsNullOrWhiteSpace(userid))
+                return new ResponseMessage { Message = "User id is required", IsSuccess = false };
+
+            try
+            {
+                var existingCandidate = await _candidateDbContext.candidates
+                    .FirstOrDefaultAsync(c => c.CID == candidateDto.CID);
+
+                if (existingCandidate == null)
+                    return new ResponseMessage { Message = "Candidate not found", IsSuccess = false };
+
+                _mapper.Map(candidateDto, existingCandidate);
+                existingCandidate.MODIFIED_DATE = DateTime.Now;
+                existingCandidate.MODIFIED_BY = userid;
+
+                // no need to call Update() — existingCandidate is already tracked
+                // by the context since it was fetched via FirstOrDefaultAsync
+                await _candidateDbContext.SaveChangesAsync();
+
+                return new ResponseMessage { Message = "Candidate updated successfully", IsSuccess = true };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseMessage { Message = ex.Message, IsSuccess = false };
+            }
         }
         public async Task<ResponseMessage> DeleteCandidateAsync(string id)
         {
