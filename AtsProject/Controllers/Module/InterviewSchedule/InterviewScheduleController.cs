@@ -1,0 +1,161 @@
+﻿using AtsProject.Configuration;
+using AtsProject.Controllers.Module.InterviewSchedule.Request;
+using AtsProject.Controllers.Module.InterviewSchedule.Response;
+using AutoMapper;
+using BaseApplication.InterviewSchedule;
+using BaseApplication.ProfileData;
+using BusinessModelLayer.EntityDto;
+using BusinessService.IService;
+using Microsoft.AspNetCore.Mvc;
+namespace AtsProject.Controllers.Module.InterviewSchedule
+{
+    [Route("InterviewSchedule")]
+    [ApiController]
+    public class InterviewScheduleController : BaseController
+    {
+        private readonly InterviewScheduleBase _interviewScheduleBase;
+        private readonly ILoggerService _logger;
+        private readonly IMapper _mapper;
+        private readonly GetLogedUserProfile _getLogedUser;
+        public InterviewScheduleController(InterviewScheduleBase interviewScheduleBase, ILoggerService loggerService, IMapper mapper, GetLogedUserProfile getLogedUserProfile)
+        {
+            _interviewScheduleBase = interviewScheduleBase;
+            _logger = loggerService;
+            _mapper=mapper;
+            _getLogedUser= getLogedUserProfile;
+        }
+        [HttpGet]
+        [Route("GetAll")]
+        public async Task<IActionResult> GetAllScheduledInterview()
+        {
+            try
+            {
+                await _logger.Add("Fetching all Job Application");
+                var data = await _interviewScheduleBase.GetInterviewScheduleBase();
+                if (data == null && !data.Any())
+                {
+                    await _logger.Add("Get Scheduled Interview Api not found data");
+                    return NotFound(data);
+                }
+                await _logger.Add("Get Scheduled Interview Api Retrive Data Successfully");
+                var mappedData = _mapper.Map<IEnumerable<InterviewScheduleResponse>>(data);
+                return Ok(mappedData);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpGet]
+        [Route("GetById")]
+        public async Task<IActionResult> GetAllScheduledInterviewById(int id)
+        {
+            try
+            {
+                await _logger.Add("Fetching all Job Application");
+                var data = await _interviewScheduleBase.GetInterviewScheduleByIdBase(id);
+                if (data == null)
+                {
+                    await _logger.Add("Get Scheduled Interview Api not found data");
+                    return NotFound(data);
+                }
+                await _logger.Add("Get Scheduled Interview Api Retrive Data Successfully");
+                var mappedData = _mapper.Map<InterviewScheduleResponse>(data);
+                return Ok(mappedData);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpPost]
+        [Route("AddInterview")]
+        public async Task<IActionResult> ScheudleInterview([FromBody]InterviewSchedulePostRequest interviewSchedulePost)
+        {
+            try
+            {
+                if(interviewSchedulePost == null)
+                {
+                    await _logger.Add("No data found to add");
+                    return NotFound("Please fill data");
+                }
+                var mappeddata = _mapper.Map<InterviewScheduleDto>(interviewSchedulePost);
+                var result = await _interviewScheduleBase.AddInterviewScheduleBase(mappeddata);
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Data added successfully");
+                    return Ok(result);
+                }
+                await _logger.Add("Some thing went wrong");
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpPut]
+        [Route("UpdateInterview")]
+        public async Task<IActionResult> UpdateScheduledInterview([FromBody] InterviewSchedulePutRequest interviewSchedulePutRequest)
+        {
+            try
+            {
+                if (interviewSchedulePutRequest == null)
+                {
+                    await _logger.Add("No data found to update");
+                    return NotFound("Please fill data");
+                }
+
+                var mappedData = _mapper.Map<InterviewScheduleDto>(interviewSchedulePutRequest);
+
+                var result = await _interviewScheduleBase.UpdateInterviewScheduleBase(mappedData);
+
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Interview updated successfully");
+                    return Ok(result);
+                }
+
+                await _logger.Add(result.Message);
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Api returning status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpDelete]
+        [Route("DeleteInterview")]
+        public async Task<IActionResult> DeleteInterview(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                {
+                    await _logger.Add("Interview Id is required");
+                    return BadRequest("Interview Id is required");
+                }
+
+                var result = await _interviewScheduleBase.DeleteInterviewScheduleBase(id);
+
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Interview deleted successfully");
+                    return Ok(result);
+                }
+
+                await _logger.Add(result.Message);
+                return BadRequest(result);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Api returning status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+    }
+}

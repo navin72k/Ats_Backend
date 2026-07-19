@@ -6,7 +6,7 @@ namespace BusinessModelLayer.EntityDto
 {
     public class InterviewScheduleDto
     {
-        public string? Id { get; set; }
+        public int? Id { get; set; }
         public string? CandidateId { get; set; }
         public string? JobCode { get; set; }
         public int? Interviewerid { get; set; }

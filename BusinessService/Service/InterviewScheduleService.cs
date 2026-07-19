@@ -25,7 +25,7 @@ namespace BusinessService.Service
             var mappedDate = _mapper.Map<List<InterviewSchedule>, List<InterviewScheduleDto>>(scheduledData);
             return mappedDate;
         }
-        public async Task<InterviewScheduleDto> GetInterviewScheduleByIdAsync(string id)
+        public async Task<InterviewScheduleDto> GetInterviewScheduleByIdAsync(int? id)
         {
             var scheduledData = await _interviewScheduleDbContext.interviewSchedules.FirstOrDefaultAsync(x => x.Id == id);
             var mappedDate = _mapper.Map<InterviewSchedule, InterviewScheduleDto>(scheduledData);
@@ -44,12 +44,14 @@ namespace BusinessService.Service
             if (interviewScheduleDto == null) return new ResponseMessage { Message = "Please fill data", IsSuccess = false };
             var existingData = await _interviewScheduleDbContext.interviewSchedules.FirstOrDefaultAsync(x => x.Id == interviewScheduleDto.Id);
             if (existingData == null) return new ResponseMessage { Message = "Data not found", IsSuccess = false };
+            interviewScheduleDto.CreatedBy= existingData.CreatedBy;
+            interviewScheduleDto.CreatedDate = existingData.CreatedDate;
             _mapper.Map(interviewScheduleDto, existingData);
             _interviewScheduleDbContext.interviewSchedules.Update(existingData);
             await _interviewScheduleDbContext.SaveChangesAsync();
             return new ResponseMessage { Message = "Data Updated Successfully", IsSuccess = true };
         }
-        public async Task<ResponseMessage> DeleteInterviewScheduleAsync(string id)
+        public async Task<ResponseMessage> DeleteInterviewScheduleAsync(int? id)
         {
             var existingData = await _interviewScheduleDbContext.interviewSchedules.FirstOrDefaultAsync(x => x.Id == id);
             if (existingData == null) return new ResponseMessage { Message = "Data not found", IsSuccess = false };

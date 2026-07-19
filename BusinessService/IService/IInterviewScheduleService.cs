@@ -8,9 +8,9 @@ namespace BusinessService.IService
     public interface IInterviewScheduleService
     {
         Task<IEnumerable<InterviewScheduleDto>> GetInterviewScheduleAsync();
-        Task<InterviewScheduleDto> GetInterviewScheduleByIdAsync(string id);
+        Task<InterviewScheduleDto> GetInterviewScheduleByIdAsync(int? id);
         Task<ResponseMessage> AddInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto);
         Task<ResponseMessage> UpdateInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto);
-        Task<ResponseMessage> DeleteInterviewScheduleAsync(string id);
+        Task<ResponseMessage> DeleteInterviewScheduleAsync(int? id);
     }
 }
