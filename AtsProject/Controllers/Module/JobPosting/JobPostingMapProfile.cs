@@ -9,9 +9,20 @@ namespace AtsProject.Controllers.Module.JobPosting
     {
         public JobPostingMapProfile()
         {
-            CreateMap<JobPostingPost, JobPostingDto>();
-            CreateMap<JobPostingPut, JobPostingDto>();
-            CreateMap<JobPostingDto, JobPostingResponse>();
+            CreateMap<JobPostingPost, JobPostingDto>()
+                .ForMember(d => d.INTERVIEWERID,
+                    opt => opt.MapFrom(s => s.INTERVIEWERID == null
+                        ? null
+                        : string.Join(",", s.INTERVIEWERID)));
+
+            CreateMap<JobPostingPut, JobPostingDto>()
+                .ForMember(d => d.INTERVIEWERID,
+                    opt => opt.MapFrom(s => s.INTERVIEWERID == null
+                        ? null
+                        : string.Join(",", s.INTERVIEWERID)));
+
+            CreateMap<JobPostingDto, JobPostingResponse>()
+                .ForMember(d => d.INTERVIEWERID, opt => opt.Ignore());
 
         }
     }
