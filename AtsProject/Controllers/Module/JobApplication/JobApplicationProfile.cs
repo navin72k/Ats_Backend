@@ -9,8 +9,23 @@ namespace AtsProject.Controllers.Module.JobApplication
     {
         public JobApplicationProfile()
         {
-            CreateMap<JobApplicationDto, JobApplicationResponse>();
-            CreateMap<JobApplicationPutRequest, JobApplicationDto>();
+            CreateMap<JobApplicationDto, JobApplicationResponse>()
+                .ForMember(m=>m.JobApplicationId,opt=>opt.MapFrom(s=>s.JobApplicationId))
+                .ForMember(m => m.JobId, opt => opt.MapFrom(s => s.JobId))
+                .ForMember(m => m.JobCode, opt => opt.MapFrom(s => s.JobCode))
+                .ForMember(m => m.CandidateId, opt => opt.MapFrom(s => s.CandidateId))
+                .ForMember(m => m.ResumeScore, opt => opt.MapFrom(s => s.ResumeScore))
+                .ForMember(m => m.FinalInterviewScore, opt => opt.MapFrom(s => s.FinalInterviewScore))
+                .ForMember(m => m.Status, opt => opt.MapFrom(s => s.Status))
+                .ForMember(m => m.AppliedDate, opt => opt.MapFrom(s => s.AppliedDate));
+            CreateMap<JobApplicationPutRequest, JobApplicationDto>()
+                .ForMember(m => m.JobApplicationId, opt => opt.MapFrom(s => s.JobApplicationId))
+                .ForMember(m => m.JobId, opt => opt.MapFrom(s => s.JobId))
+                .ForMember(m => m.JobCode, opt => opt.MapFrom(s => s.JobCode))
+                .ForMember(m => m.CandidateId, opt => opt.MapFrom(s => s.CandidateId))
+                .ForMember(m => m.ResumeScore, opt => opt.MapFrom(s => s.ResumeScore))
+                .ForMember(m => m.FinalInterviewScore, opt => opt.MapFrom(s => s.FinalInterviewScore))
+                .ForMember(m => m.Status, opt => opt.MapFrom(s => s.Status));
         }
     }
 }

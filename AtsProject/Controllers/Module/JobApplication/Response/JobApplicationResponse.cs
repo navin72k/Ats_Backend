@@ -20,13 +20,5 @@ namespace AtsProject.Controllers.Module.JobApplication.Response
         public string? Status { get; set; }
         [JsonPropertyName("Applied Date")]
         public DateTime? AppliedDate { get; set; }
-        [JsonPropertyName("Created Date")]
-        public DateTime? CreatedDate { get; set; }
-        [JsonPropertyName("Created By")]
-        public string? CreatedBy { get; set; }
-        [JsonPropertyName("Updated Date")]
-        public DateTime? UpdatedDate { get; set; }
-        [JsonPropertyName("Updated By")]
-        public string? UpdatedBy { get; set; }
     }
 }

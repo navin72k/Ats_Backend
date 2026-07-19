@@ -6,8 +6,11 @@ using AutoMapper;
 using BaseApplication.Candidate;
 using BaseApplication.Dashboard;
 using BaseApplication.FileStorage;
+using BaseApplication.InterviewConfiguration;
+using BaseApplication.InterviewSchedule;
 using BaseApplication.ItemList;
 using BaseApplication.JobApplication;
+using BaseApplication.JobPosting;
 using BaseApplication.ProfileData;
 using BusinessModelLayer.EntityDto;
 using BusinessService.IService;
@@ -51,6 +54,11 @@ namespace AtsProject.Configuration
             services.AddScoped<IJobPostingService, JobPostingService>();
             services.AddScoped<JobApplicationBase>();
             services.AddScoped<CandidateBase>();
+            services.AddScoped<JobPostingBase>();
+            services.AddScoped<InterviewScheduleBase>();
+            services.AddScoped<IInterviewConfigurationService, InterviewConfigurationService>();
+            services.AddScoped<InterviewConfigurationBase>();
+
             return services;
         }
     }

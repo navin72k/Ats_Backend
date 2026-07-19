@@ -43,6 +43,7 @@ namespace AtsProject.Controllers.Module.JobPosting
                 }
                 await _logger.Add("Get Job Posting Api Retrive Data Successfully");
                 var mappedData= _mapper.Map<IEnumerable<JobPostingResponse>>(data);
+                
                 return Ok(mappedData);
             }
             catch(Exception ex)
@@ -66,6 +67,11 @@ namespace AtsProject.Controllers.Module.JobPosting
                 }
                 await _logger.Add("Get Job Posting Api Retrive Data Successfully");
                 var mappedData = _mapper.Map<JobPostingResponse>(data);
+                mappedData.INTERVIEWERID = string.IsNullOrWhiteSpace(data.INTERVIEWERID)
+                ? new List<string>()
+                : data.INTERVIEWERID.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                    .Select(x => x.Trim())
+                                    .ToList();
                 return Ok(mappedData);
             }
             catch(Exception ex)
@@ -82,6 +88,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             {
                 await _logger.Add("Posting new job.......");
                 var mappeddata= _mapper.Map<JobPostingDto>(jobPostingPost);
+                mappeddata.INTERVIEWERID = string.Join(",",jobPostingPost.INTERVIEWERID?.Where(x => !string.IsNullOrWhiteSpace(x)) ?? Enumerable.Empty<string>());
                 var result = await _jobPostingBase.PostJobBase(mappeddata, _getLogedUser.GetUserId());
                 if (result.IsSuccess)
                 {
@@ -105,6 +112,7 @@ namespace AtsProject.Controllers.Module.JobPosting
             {
                 await _logger.Add("Updating job.......");
                 var mappeddata = _mapper.Map<JobPostingDto>(jobPostingPut);
+                mappeddata.INTERVIEWERID = string.Join(",", jobPostingPut.INTERVIEWERID?.Where(x => !string.IsNullOrWhiteSpace(x)) ?? Enumerable.Empty<string>());
                 var result = await _jobPostingBase.UpdateJobBase(mappeddata, _getLogedUser.GetUserId());
                 if (result.IsSuccess)
                 {

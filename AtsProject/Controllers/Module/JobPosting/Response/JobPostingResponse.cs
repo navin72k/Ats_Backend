@@ -24,5 +24,6 @@
         public string APPROVEDBY { get; set; }
         public bool ISACTIVE { get; set; }
         public int? INTERVIEW_ROUNDS { get; set; }
+        public List<string?> INTERVIEWERID {  get; set; }
     }
 }

@@ -107,6 +107,7 @@ namespace BusinessService.Service
             cmd.AddParameter("@User", userid);
             cmd.AddParameter("@ISACTIVE", jobPostingDto.ISACTIVE);
             cmd.AddParameter("@INTERVIEW_ROUNDS", jobPostingDto.INTERVIEW_ROUNDS);
+            cmd.AddParameter("@INTERVIEWERID", jobPostingDto.INTERVIEWERID);
             cmd.AddParameter("@ResponseMessage", null, ParamDirection.Output, DbType.String, 500);
             cmd.AddParameter("@IsSucceed", null, ParamDirection.Output, DbType.Boolean);
             await _spExecutor.ExecuteNonQueryAsync(cmd);

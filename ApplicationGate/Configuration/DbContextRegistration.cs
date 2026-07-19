@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using ApplicationGate.DbContext;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 
 namespace ApplicationGate.Configuration
 {
@@ -119,6 +120,15 @@ namespace ApplicationGate.Configuration
                     maxRetryDelay: TimeSpan.FromSeconds(10),
                     errorNumbersToAdd: null
                 ));
+            });
+            services.AddDbContext<InterviewConfigurationDbContext>(options =>
+            {
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"),
+                    sqlOptions => sqlOptions.EnableRetryOnFailure(
+                        maxRetryCount:5,
+                        maxRetryDelay:TimeSpan.FromSeconds(10),
+                        errorNumbersToAdd:null
+                 ));
             });
             return services;
         }

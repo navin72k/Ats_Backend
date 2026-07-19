@@ -9,9 +9,11 @@ namespace BaseApplication.JobPosting
     public class JobPostingBase
     {
         private readonly IJobPostingService _jobPostingService;
-        public JobPostingBase(IJobPostingService jobPostingService)
+        private readonly IInterviewConfigurationService _interviewConfigurationService;
+        public JobPostingBase(IJobPostingService jobPostingService, IInterviewConfigurationService interviewConfigurationService)
         {
-            _jobPostingService=jobPostingService;
+            _jobPostingService = jobPostingService;
+            _interviewConfigurationService = interviewConfigurationService;
         }
         public async Task<IEnumerable<JobPostingDto>> GetJobPostingsBase()
         {
@@ -31,6 +33,16 @@ namespace BaseApplication.JobPosting
         public async Task<JobPostingDto> GetJobPostingByIdBase(int jobId)
         {
             var jobposting = await _jobPostingService.GetJobPostingById(jobId);
+            if (jobposting == null)
+            {
+                return new JobPostingDto();
+            }
+            var interviewConfig = await _interviewConfigurationService.GetInterviewersByjobid(jobId);
+            if(interviewConfig != null)
+            {
+                var interwerids = interviewConfig.OrderBy(inc => inc.NoOfRounds).Select(inc => inc.InterviewrId).ToList();
+                jobposting.INTERVIEWERID=string.Join(",", interwerids);
+            }
             return jobposting;
         }
         public async Task<ResponseMessage> PostJobBase(JobPostingDto jobPostingDto, string userid)
