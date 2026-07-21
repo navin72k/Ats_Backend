@@ -150,5 +150,41 @@ namespace AtsProject.Controllers.Module.JobPosting
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+
+        [HttpGet]
+        [Route("GetActiveJob")]
+        public async Task<ActionResult<IEnumerable<JobPostingResponse>>> GetActiveJobs()
+        {
+            try
+            {
+                await _logger.Add("Active Jobs Fetching data from db");
+                var data = await _jobPostingBase.GetActiveJobs();
+                if (data == null || !data.Any())
+                {
+                    await _logger.Add("No Active Job Found");
+                    return NotFound(data);
+                }
+                await _logger.Add("Active Jobs Retrive Data Successfully");
+                var jobList = data.ToList();
+                var mappedData = _mapper.Map<List<JobPostingResponse>>(jobList);
+
+                for (int i = 0; i < jobList.Count; i++)
+                {
+                    var ids = jobList[i].INTERVIEWERID;
+
+                    mappedData[i].INTERVIEWERID = string.IsNullOrWhiteSpace(ids)
+                        ? []
+                        : ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                             .ToList();
+                }
+
+                return Ok(mappedData);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
     }
 }

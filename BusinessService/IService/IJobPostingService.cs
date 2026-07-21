@@ -12,5 +12,6 @@ namespace BusinessService.IService
         Task<ResponseMessage> PostJob(JobPostingDto jobPostingDto, string userid);
         Task<ResponseMessage> UpdateJob(JobPostingDto jobPostingDto,string userid);
         Task<ResponseMessage> DeleteJob(int  jobId);
+        Task<IEnumerable<JobPostingDto>> GetActiveJobPostings();
     }
 }

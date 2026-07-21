@@ -15,5 +15,7 @@ namespace BusinessService.IService
         Task<ResponseMessage> RegisterNewCandidate(CandidateRegistrationDto candidateRegistration);
         Task<UserCredentials> GetCandidateCredentialsAsync(string emailid);
         Task<CandidateRegistrationDto> GetCandidateRegistrationAsync(string emailid);
+        Task<IEnumerable<CandidateDto>> GetUnassignedCandidateAsync(int? jobid);
+        Task<IEnumerable<CandidateDto>> GetCandidateByJobIdAsync(int? JobId);
     }
 }

@@ -203,5 +203,17 @@ namespace BusinessService.Service
             return new CandidateRegistrationDto();
         }
 
+        public async Task<IEnumerable<CandidateDto>> GetUnassignedCandidateAsync(int? jobid)
+        {
+            var Candidatedata = await _candidateDbContext.candidates.Where(x=>x.JOB_ID==0 || x.JOB_ID== jobid).ToListAsync();
+            var mappedCandidates = _mapper.Map<IEnumerable<CandidateDto>>(Candidatedata);
+            return mappedCandidates;
+        }
+        public async Task<IEnumerable<CandidateDto>> GetCandidateByJobIdAsync(int? JobId)
+        {
+            var Candidatedata = await _candidateDbContext.candidates.Where(x => x.JOB_ID == JobId).ToListAsync();
+            var mappedCandidates = _mapper.Map<IEnumerable<CandidateDto>>(Candidatedata);
+            return mappedCandidates;
+        }
     }
 }

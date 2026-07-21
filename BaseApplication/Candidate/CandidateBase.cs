@@ -98,6 +98,49 @@ namespace BaseApplication.Candidate
             return await _candidateService.DeleteCandidateAsync(id);
         }
 
+        public async Task<IEnumerable<CandidateDto>> GetUnassignedCandidateBase(int? JobId)
+        {
+            var candidateData = await _candidateService.GetUnassignedCandidateAsync(JobId);
+
+            if (candidateData == null || !candidateData.Any())
+                return Enumerable.Empty<CandidateDto>();
+
+            var mappedData = candidateData.Select(cn =>
+            {
+                cn.CANDIDATE_STATUS = cn.CANDIDATE_STATUS switch
+                {
+                    "A" => "Approved",
+                    "R" => "Rejected",
+                    _ => "Pending"
+                };
+
+                return cn;
+            });
+
+            return mappedData;
+        }
+
+        public async Task<IEnumerable<CandidateDto>> GetCandidateByJobIdBase(int? JobId)
+        {
+            var candidateData = await _candidateService.GetCandidateByJobIdAsync(JobId);
+
+            if (candidateData == null || !candidateData.Any())
+                return Enumerable.Empty<CandidateDto>();
+
+            var mappedData = candidateData.Select(cn =>
+            {
+                cn.CANDIDATE_STATUS = cn.CANDIDATE_STATUS switch
+                {
+                    "A" => "Approved",
+                    "R" => "Rejected",
+                    _ => "Pending"
+                };
+
+                return cn;
+            });
+
+            return mappedData;
+        }
         #endregion
 
         #region Candidate Registration

@@ -159,5 +159,55 @@ namespace AtsProject.Controllers.Module.Candidate
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+
+        [HttpGet]
+        [Route("GetUnassignedCandidate")]
+        public async Task<ActionResult<IEnumerable<CandidateResponse>>> GetUnassignedCandidate(int? Jobid)
+        {
+            try
+            {
+                await _loggerService.Add("Fetching Unassigned Candidate from Db");
+                var result = await _candidateBase.GetUnassignedCandidateBase(Jobid);
+                if (result == null || result.Count() == 0)
+                {
+                    await _loggerService.Add("Records not found");
+                    return NotFound(new CandidateResponse());
+                }
+
+                var mappedCandidates = _mapper.Map<IEnumerable<CandidateResponse>>(result);
+                await _loggerService.Add("Fetching data successfully");
+                return Ok(mappedCandidates);
+            }
+            catch (Exception ex)
+            {
+                await _loggerService.Add("Candidate Api Returning status code 500 (Internal server error)", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("GetCandidateByJobId")]
+        public async Task<ActionResult<IEnumerable<CandidateResponse>>> GetCandidateByJobId(int? Jobid)
+        {
+            try
+            {
+                await _loggerService.Add("Fetching Candidate By Job Id from Db");
+                var result = await _candidateBase.GetCandidateByJobIdBase(Jobid);
+                if (result == null || result.Count() == 0)
+                {
+                    await _loggerService.Add("Records not found");
+                    return NotFound(new CandidateResponse());
+                }
+
+                var mappedCandidates = _mapper.Map<IEnumerable<CandidateResponse>>(result);
+                await _loggerService.Add("Fetching data successfully");
+                return Ok(mappedCandidates);
+            }
+            catch (Exception ex)
+            {
+                await _loggerService.Add("Candidate Api Returning status code 500 (Internal server error)", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
     }
 }

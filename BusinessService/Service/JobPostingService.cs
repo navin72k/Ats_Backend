@@ -136,5 +136,13 @@ namespace BusinessService.Service
                 Message = cmd.GetOutputValue<string>("@ResponseMessage") ?? string.Empty
             };
         }
+        public async Task<IEnumerable<JobPostingDto>> GetActiveJobPostings()
+        {
+            var jobData = await _jobPostingContext.jobPostings.Where(x => x.EndDate.HasValue &&
+                    x.EndDate.Value.Date >= DateTime.Today &&
+                    x.STATUS == "A").ToListAsync();
+            var mappedjob = _mapper.Map<IEnumerable<JobPostingDto>>(jobData);
+            return mappedjob;
+        }
     }
 }
