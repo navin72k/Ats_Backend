@@ -102,6 +102,17 @@ namespace BaseApplication.JobApplication
                     continue;
                 }
 
+                var joapplicationdata = await _jobApplicationService.GetJobApplicationByJobId(jobdata.Id);
+                if(joapplicationdata.Any(x => x.CandidateId == candidateData.CID))
+                {
+                    responseMessage.Add(new ResponseMessage
+                    {
+                        IsSuccess = false,
+                        Message = $"Job Application Already Exists."
+                    });
+
+                    continue;
+                }
                 JobApplicationDto jobApplication = new JobApplicationDto
                 {
                     JobId = jobdata.Id,
@@ -179,7 +190,7 @@ namespace BaseApplication.JobApplication
             }
             return jobapplicationlist;
         }
-        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobIdBase(int jobId)
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobIdBase(int? jobId)
         {
             var itemlist = await _itemList.GetListByListId("HrProcess");
             var jobapplicationlist = await _jobApplicationService.GetJobApplicationByJobId(jobId);

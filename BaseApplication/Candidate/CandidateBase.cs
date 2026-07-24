@@ -2,6 +2,8 @@
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
+using BusinessService.Service;
+using System.Text.Json.Serialization;
 
 namespace BaseApplication.Candidate
 {
@@ -9,13 +11,14 @@ namespace BaseApplication.Candidate
     {
         private readonly ICandidateService _candidateService;
         private readonly ItemListBase _itemListBase;
-
+        private readonly IJobApplicationService _jobApplicationService;
         public CandidateBase(
             ICandidateService candidateService,
-            ItemListBase itemListBase)
+            ItemListBase itemListBase, IJobApplicationService jobApplicationService)
         {
             _candidateService = candidateService;
             _itemListBase = itemListBase;
+            _jobApplicationService= jobApplicationService;
         }
 
         #region Candidate CRUD
@@ -104,8 +107,14 @@ namespace BaseApplication.Candidate
 
             if (candidateData == null || !candidateData.Any())
                 return Enumerable.Empty<CandidateDto>();
-
-            var mappedData = candidateData.Select(cn =>
+            var jobapplicationlist = await _jobApplicationService.GetJobApplicationByJobId(JobId);
+            var filteredCandidates = candidateData
+                   .Where(cd => !jobapplicationlist.Any(jpa =>
+                       jpa.JobId == cd.JOB_ID &&
+                       jpa.JobCode == cd.JOB_CODE &&
+                       jpa.CandidateId == cd.CID))
+                   .ToList();
+            var mappedData = filteredCandidates.Select(cn =>
             {
                 cn.CANDIDATE_STATUS = cn.CANDIDATE_STATUS switch
                 {

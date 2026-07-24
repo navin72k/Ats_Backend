@@ -13,6 +13,6 @@ namespace BusinessService.IService
         Task<ResponseMessage> UpdateJobApplicationAsync(JobApplicationDto jobApplicationDto);
         Task<ResponseMessage> DeleteJobApplicationAsync(int id);
         Task<IEnumerable<JobApplicationDto>> GetJobApplicationByStatus(int jobid, string status);
-        Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobId(int  jobId);
+        Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobId(int?  jobId);
     }
 }

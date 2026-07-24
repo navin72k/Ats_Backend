@@ -217,7 +217,7 @@ namespace AtsProject.Controllers.Module.JobApplication
         }
         [HttpGet]
         [Route("GetApplicationByJobId")]
-        public async Task<IActionResult> GetJobApplicationByJobId(int jobid)
+        public async Task<IActionResult> GetJobApplicationByJobId(int? jobid)
         {
             try
             {

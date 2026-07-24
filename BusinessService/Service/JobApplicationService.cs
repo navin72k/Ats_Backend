@@ -76,7 +76,7 @@ namespace BusinessService.Service
             var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
             return mappdedJobApplicationList;
         }
-        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobId(int jobId)
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobId(int? jobId)
         {
             var JodApplicationList = await _jobApplicationDbContext.jobApplications.Where(jb => jb.JobId == jobId).ToListAsync();
             var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
