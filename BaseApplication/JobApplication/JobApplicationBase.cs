@@ -127,6 +127,13 @@ namespace BaseApplication.JobApplication
                 };
 
                 var response = await _jobApplicationService.AddJobApplicationAsync(jobApplication);
+                if (response.IsSuccess)
+                {
+                    candidateData.CANDIDATE_STATUS = "0";
+                    candidateData.JOB_CODE= jobdata.JOB_CODE;
+                    candidateData.JOB_ID = jobdata.Id;
+                    await _candidateService.UpdateCandidateAsync(candidateData, createdby);
+                }
                 responseMessage.Add(response);
             }
 
