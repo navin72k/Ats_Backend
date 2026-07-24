@@ -47,6 +47,8 @@ namespace BaseApplication.JobPosting
                 var interwerids = interviewConfig.OrderBy(inc => inc.NoOfRounds).Select(inc => inc.InterviewrId).ToList();
                 jobposting.INTERVIEWERID=string.Join(",", interwerids);
             }
+
+            
             return jobposting;
         }
         public async Task<ResponseMessage> PostJobBase(JobPostingDto jobPostingDto, string userid)

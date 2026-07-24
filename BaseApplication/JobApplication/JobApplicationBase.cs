@@ -110,6 +110,7 @@ namespace BaseApplication.JobApplication
                     ResumeScore = 0,
                     FinalInterviewScore = 0,
                     Status = "0",
+                    AppliedDate = DateTime.Now,   
                     CreatedDate = DateTime.Now,
                     CreatedBy = createdby
                 };

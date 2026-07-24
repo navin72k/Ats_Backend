@@ -33,12 +33,24 @@ namespace BusinessService.Service
             return _mapper.Map<JobApplicationDto>(jobApplicationData);
         }
         public async Task<ResponseMessage> AddJobApplicationAsync(JobApplicationDto jobApplicationDto)
-        { 
-            if(jobApplicationDto == null) return new ResponseMessage { IsSuccess = false, Message = "Job application data is null." };
-            var mappedJobApplication = _mapper.Map<JobApplication>(jobApplicationDto);
-            await _jobApplicationDbContext.jobApplications.AddAsync(mappedJobApplication);
-            await _jobApplicationDbContext.SaveChangesAsync();
-            return new ResponseMessage { IsSuccess = true, Message = "Job application added successfully." };
+        {
+            try
+            {
+                if (jobApplicationDto == null) return new ResponseMessage { IsSuccess = false, Message = "Job application data is null." };
+                var mappedJobApplication = _mapper.Map<JobApplication>(jobApplicationDto);
+                await _jobApplicationDbContext.jobApplications.AddAsync(mappedJobApplication);
+                await _jobApplicationDbContext.SaveChangesAsync();
+                return new ResponseMessage { IsSuccess = true, Message = "Job application added successfully." };
+            }
+            catch(Exception ex)
+            {
+                return new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = ex.Message
+                };
+            }
+            
         }
         public async Task<ResponseMessage> UpdateJobApplicationAsync(JobApplicationDto jobApplicationDto)
         {
