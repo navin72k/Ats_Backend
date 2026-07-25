@@ -36,9 +36,21 @@ namespace BaseApplication.Candidate
                 {
                     "A" => "Approved",
                     "R" => "Rejected",
+                    "0" => "Stagged",
+                    "1" => "Inprogress",
+                    "2" => "Shortlist",
+                    "3" => "Reject",
+                    "4" => "Interview",
+                    "5" => "HR Process",
+                    "6" => "Offer Letter Release",
+                    "7" => "Waiting For Approval",
+                    "8" => "Approved",
+                    "9" => "Offer Letter Sent",
+                    "10" => "Offer Letter Accepted",
+                    "11" => "Offer Letter Rejected",
+                    "12" => "Joined",
                     _ => "Pending"
                 };
-
                 return cn;
             });
 

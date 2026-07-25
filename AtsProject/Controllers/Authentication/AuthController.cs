@@ -98,11 +98,13 @@ namespace AtsProject.Controllers.Authentication
             // Build cache profile
             var profile = new UserProfileCache();
             int userprofileid;
+            string? companyId = null;
 
             if (isAuthority == "Y")
             {
                 var userprofile = await _userService.GetUerBaseProfileAsync(userdata.EmailId);
                 userprofileid = userprofile.Id??0;
+                companyId = userprofile.COID;
                 profile.UserId = userprofile.Id;
                 profile.FullName = $"{userprofile.FirstName} {userprofile.LastName}";
                 profile.Email = userprofile.EmailId;
@@ -121,7 +123,7 @@ namespace AtsProject.Controllers.Authentication
             var tokenLifetimeMinutes = _configuration.GetValue<int?>("Jwt:TokenLifetimeMinutes") ?? 1440;
 
             // FIX: store userId integer in claim so GetUserId() and cache key both match
-            string token = CreateToken(userdata, userprofileid, tokenLifetimeMinutes);
+            string token = CreateToken(userdata, userprofileid, companyId, tokenLifetimeMinutes);
 
             await _userProfileCache.SetAsync(userprofileid.ToString(), profile, ct); // key = "123"
 
@@ -186,7 +188,7 @@ namespace AtsProject.Controllers.Authentication
             }
         }
 
-        private string CreateToken(UserCredentials request, int userId, int lifetimeMinutes)
+        private string CreateToken(UserCredentials request, int userId, string? companyId, int lifetimeMinutes)
         {
             var claims = new List<Claim>
             {
@@ -195,6 +197,11 @@ namespace AtsProject.Controllers.Authentication
                 new Claim(ClaimTypes.Email, request.EmailId),
                 new Claim(ClaimTypes.Role, (request.UserRole ?? 0).ToString())
             };
+
+            if (!string.IsNullOrWhiteSpace(companyId))
+            {
+                claims.Add(new Claim("companyId", companyId));
+            }
 
             // Signing (proves the token wasn't tampered with)
             var signingKey = new SymmetricSecurityKey(

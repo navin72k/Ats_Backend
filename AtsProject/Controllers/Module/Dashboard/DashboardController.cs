@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using BaseApplication.Dashboard;
+using System.Security.Claims;
 namespace AtsProject.Controllers.Module.Dashboard
 {
     [Route("api/v1/Dashboard")]
@@ -15,9 +16,17 @@ namespace AtsProject.Controllers.Module.Dashboard
         }
         [HttpGet]
         [Route("GetDashboardSummary")]
-        public async Task<IActionResult> GetDashboardSummary()
+        public async Task<IActionResult> GetDashboardSummary(CancellationToken cancellationToken)
         {
-            var summary = await dashboardSummary.GetDashboardSummaryAsync();
+            var companyId = User.FindFirstValue("companyId");
+            if (string.IsNullOrWhiteSpace(companyId))
+            {
+                return Unauthorized("The authenticated token does not contain a companyId claim.");
+            }
+
+            var summary = await dashboardSummary.GetDashboardSummaryAsync(
+                companyId,
+                cancellationToken);
             return Ok(summary);
         }
     }

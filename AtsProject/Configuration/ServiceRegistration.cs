@@ -44,6 +44,7 @@ namespace AtsProject.Configuration
             services.AddScoped<ICandidateService, CandidateService>();
             services.AddScoped<IInterviewScheduleService, InterviewScheduleService>();
             services.AddScoped<IJobApplicationService, JobApplicationService>();
+            services.AddScoped<IDashboardSummaryQueryService, DashboardSummaryQueryService>();
             services.AddScoped<DashboardSummary>();
             // Application helpers
             services.AddScoped<ItemListBase>();
