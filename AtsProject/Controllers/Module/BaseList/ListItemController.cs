@@ -1,12 +1,14 @@
 ﻿using AtsProject.Configuration;
 using BaseApplication.ItemList;
 using BusinessService.IService;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 namespace AtsProject.Controllers.Module.BaseList
 {
     
     [ApiController]
+    [AllowAnonymous]
     [Route("api/v1/BaseList")]
     public class ListItemController : BaseController
     {

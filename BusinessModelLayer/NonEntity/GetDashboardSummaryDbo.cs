@@ -12,21 +12,21 @@ namespace BusinessModelLayer.NonEntity
     }
     public class CandidateSummary
     {
-        public int Joined { get; set; }
-        public int Inprogress { get; set; }
-        public int Rejected { get; set; }
-        public int PendingCandidate { get; set; }
+        public int? Joined { get; set; } = 0;
+        public int? Inprogress { get; set; } = 0;
+        public int? Rejected { get; set; } = 0;
+        public int? PendingCandidate { get; set; } = 0;
     }
     public class JobSummary
     {
-        public int ClosedJob { get; set; }
-        public int OpenedJob { get; set; }
-        public int PendingJob { get; set; }
+        public int? ClosedJob { get; set; } = 0;
+        public int? OpenedJob { get; set; } = 0;
+        public int? PendingJob { get; set; } = 0;
     }
     public class InterviewSummary
     {
-        public int Completed { get; set; }
-        public int Upcoming { get; set; }
-        public int NotAttended { get; set; }
+        public int? Completed { get; set; } = 0;
+        public int? Upcoming { get; set; } = 0;
+        public int? NotAttended { get; set; } = 0;
     }
 }
