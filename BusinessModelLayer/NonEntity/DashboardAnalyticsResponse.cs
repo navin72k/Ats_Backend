@@ -31,6 +31,13 @@ namespace BusinessModelLayer.NonEntity
         public int? Joined { get; set; } = 0;
     }
 
+    public class DashboardAnalyticsCharts
+    {
+        public List<DashboardFunnelItem> HiringFunnel { get; set; } = new();
+        public List<DashboardStatusItem> CandidateStatusDistribution { get; set; } = new();
+        public List<DashboardDepartmentItem> JobsByDepartment { get; set; } = new();
+    }
+
     public class DashboardFunnelItem
     {
         public string? Stage { get; set; }

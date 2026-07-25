@@ -10,5 +10,12 @@ namespace BusinessService.IService
             DashboardAnalyticsRange range,
             DateTime utcNow,
             CancellationToken cancellationToken = default);
+
+        Task<DashboardAnalyticsCharts> GetChartsAsync(
+            string companyId,
+            IReadOnlyCollection<int>? permittedJobIds,
+            DateTime utcNow,
+            string timeZoneId,
+            CancellationToken cancellationToken = default);
     }
 }

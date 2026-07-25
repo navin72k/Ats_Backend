@@ -47,11 +47,21 @@ namespace BaseApplication.Dashboard
                 utcNow,
                 cancellationToken);
 
+            var charts = await _dashboardAnalyticsQueryService.GetChartsAsync(
+                companyId,
+                permittedJobIds,
+                utcNow,
+                range.TimeZone,
+                cancellationToken);
+
             return new DashboardAnalyticsResponse
             {
                 GeneratedAt = utcNow,
                 Range = range,
-                Kpis = kpis
+                Kpis = kpis,
+                HiringFunnel = charts.HiringFunnel,
+                CandidateStatusDistribution = charts.CandidateStatusDistribution,
+                JobsByDepartment = charts.JobsByDepartment
             };
         }
     }
