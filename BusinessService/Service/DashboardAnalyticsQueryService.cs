@@ -9,6 +9,10 @@ namespace BusinessService.Service
     {
         private const string OfferReleasedStatus = "6";
         private const string JoinedStatus = "12";
+        private const int CompletedInterviewStatus = 1;
+        private const int CancelledInterviewStatus = 2;
+        private const int NotAttendedInterviewStatus = 3;
+        private const int UpcomingInterviewLimit = 6;
 
         private readonly CandidateDbContext _candidateDbContext;
         private readonly DepartmentDbContext _departmentDbContext;
@@ -16,6 +20,7 @@ namespace BusinessService.Service
         private readonly JobApplicationDbContext _jobApplicationDbContext;
         private readonly JobPostingDbContext _jobPostingDbContext;
         private readonly ListItemDbContext _listItemDbContext;
+        private readonly UserDbContext _userDbContext;
 
         public DashboardAnalyticsQueryService(
             CandidateDbContext candidateDbContext,
@@ -23,7 +28,8 @@ namespace BusinessService.Service
             InterviewScheduleDbContext interviewScheduleDbContext,
             JobApplicationDbContext jobApplicationDbContext,
             JobPostingDbContext jobPostingDbContext,
-            ListItemDbContext listItemDbContext)
+            ListItemDbContext listItemDbContext,
+            UserDbContext userDbContext)
         {
             _candidateDbContext = candidateDbContext;
             _departmentDbContext = departmentDbContext;
@@ -31,6 +37,7 @@ namespace BusinessService.Service
             _jobApplicationDbContext = jobApplicationDbContext;
             _jobPostingDbContext = jobPostingDbContext;
             _listItemDbContext = listItemDbContext;
+            _userDbContext = userDbContext;
         }
 
         public async Task<DashboardAnalyticsKpis> GetKpisAsync(
@@ -308,6 +315,233 @@ namespace BusinessService.Service
         private static int ParseStatusOrder(string status)
         {
             return int.TryParse(status, out var order) ? order : int.MaxValue;
+        }
+
+        public async Task<List<DashboardUpcomingInterview>> GetUpcomingInterviewsAsync(
+            string companyId,
+            IReadOnlyCollection<int>? permittedJobIds,
+            int? interviewerId,
+            DateTime utcNow,
+            string timeZoneId,
+            CancellationToken cancellationToken = default)
+        {
+            var accessibleJobs = _jobPostingDbContext.jobPostings
+                .AsNoTracking()
+                .Where(job => job.Coid == companyId && job.JOB_CODE != null);
+
+            if (permittedJobIds is not null)
+            {
+                var permittedIds = permittedJobIds.ToArray();
+                accessibleJobs = accessibleJobs.Where(job =>
+                    job.Id.HasValue && permittedIds.Contains(job.Id.Value));
+            }
+
+            var jobs = await accessibleJobs
+                .Select(job => new
+                {
+                    job.Id,
+                    JobCode = job.JOB_CODE!,
+                    JobTitle = job.JOB_Title
+                })
+                .ToListAsync(cancellationToken);
+
+            if (jobs.Count == 0)
+            {
+                return new List<DashboardUpcomingInterview>();
+            }
+
+            var accessibleJobCodes = jobs
+                .Select(job => job.JobCode)
+                .Distinct()
+                .ToArray();
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+            var localNow = TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.SpecifyKind(utcNow, DateTimeKind.Utc),
+                timeZone);
+            var localToday = localNow.Date;
+            var localTime = TimeOnly.FromDateTime(localNow);
+
+            var interviewsQuery = _interviewScheduleDbContext.interviewSchedules
+                .AsNoTracking()
+                .Where(interview =>
+                    interview.JobCode != null &&
+                    accessibleJobCodes.Contains(interview.JobCode) &&
+                    interview.ScheduledStatus != CompletedInterviewStatus &&
+                    interview.ScheduledStatus != CancelledInterviewStatus &&
+                    interview.ScheduledStatus != NotAttendedInterviewStatus &&
+                    interview.ScheduledDate.HasValue &&
+                    interview.ScheduleFromTime.HasValue &&
+                    (interview.ScheduledDate.Value.Date > localToday ||
+                     (interview.ScheduledDate.Value.Date == localToday &&
+                      interview.ScheduleFromTime.Value >= localTime)));
+
+            if (interviewerId.HasValue)
+            {
+                interviewsQuery = interviewsQuery.Where(interview =>
+                    interview.Interviewerid == interviewerId.Value);
+            }
+
+            var interviews = await interviewsQuery
+                .OrderBy(interview => interview.ScheduledDate)
+                .ThenBy(interview => interview.ScheduleFromTime)
+                .Take(UpcomingInterviewLimit)
+                .Select(interview => new
+                {
+                    interview.Id,
+                    interview.CandidateId,
+                    interview.JobCode,
+                    interview.Interviewerid,
+                    ScheduledDate = interview.ScheduledDate!.Value,
+                    ScheduleFromTime = interview.ScheduleFromTime!.Value
+                })
+                .ToListAsync(cancellationToken);
+
+            if (interviews.Count == 0)
+            {
+                return new List<DashboardUpcomingInterview>();
+            }
+
+            var candidateIds = interviews
+                .Where(interview => interview.CandidateId != null)
+                .Select(interview => interview.CandidateId!)
+                .Distinct()
+                .ToArray();
+            var interviewerIds = interviews
+                .Where(interview => interview.Interviewerid.HasValue)
+                .Select(interview => interview.Interviewerid!.Value)
+                .Distinct()
+                .ToArray();
+
+            var candidates = await _candidateDbContext.candidates
+                .AsNoTracking()
+                .Where(candidate =>
+                    candidate.CID != null &&
+                    candidateIds.Contains(candidate.CID))
+                .Select(candidate => new
+                {
+                    CandidateId = candidate.CID!,
+                    candidate.FirstName,
+                    candidate.MiddleName,
+                    candidate.LastName
+                })
+                .ToListAsync(cancellationToken);
+
+            var interviewers = interviewerIds.Length == 0
+                ? []
+                : await _userDbContext.Users
+                    .AsNoTracking()
+                    .Where(user => user.Id.HasValue && interviewerIds.Contains(user.Id.Value))
+                    .Select(user => new
+                    {
+                        Id = user.Id!.Value,
+                        user.FirstName,
+                        user.LastName
+                    })
+                    .ToListAsync(cancellationToken);
+
+            var applications = await _jobApplicationDbContext.jobApplications
+                .AsNoTracking()
+                .Where(application =>
+                    application.CandidateId != null &&
+                    candidateIds.Contains(application.CandidateId) &&
+                    application.JobCode != null &&
+                    accessibleJobCodes.Contains(application.JobCode))
+                .Select(application => new
+                {
+                    application.JobApplicationId,
+                    application.CandidateId,
+                    application.JobCode,
+                    application.CreatedDate
+                })
+                .ToListAsync(cancellationToken);
+
+            var jobByCode = jobs
+                .GroupBy(job => job.JobCode)
+                .ToDictionary(group => group.Key, group => group.First());
+            var candidateById = candidates.ToDictionary(
+                candidate => candidate.CandidateId,
+                candidate => BuildDisplayName(
+                    candidate.FirstName,
+                    candidate.MiddleName,
+                    candidate.LastName));
+            var interviewerById = interviewers.ToDictionary(
+                interviewer => interviewer.Id,
+                interviewer => BuildDisplayName(
+                    interviewer.FirstName,
+                    null,
+                    interviewer.LastName));
+            var latestApplicationByCandidateAndJob = applications
+                .Where(application =>
+                    application.CandidateId != null &&
+                    application.JobCode != null)
+                .GroupBy(application => new
+                {
+                    CandidateId = application.CandidateId!,
+                    JobCode = application.JobCode!
+                })
+                .ToDictionary(
+                    group => (group.Key.CandidateId, group.Key.JobCode),
+                    group => group
+                        .OrderByDescending(application => application.CreatedDate)
+                        .ThenByDescending(application => application.JobApplicationId)
+                        .First()
+                        .JobApplicationId);
+
+            var result = new List<DashboardUpcomingInterview>(interviews.Count);
+            foreach (var interview in interviews)
+            {
+                var localScheduledAt = DateTime.SpecifyKind(
+                    interview.ScheduledDate.Date.Add(interview.ScheduleFromTime.ToTimeSpan()),
+                    DateTimeKind.Unspecified);
+
+                if (timeZone.IsInvalidTime(localScheduledAt))
+                {
+                    continue;
+                }
+
+                var scheduledAtUtc = TimeZoneInfo.ConvertTimeToUtc(localScheduledAt, timeZone);
+                jobByCode.TryGetValue(interview.JobCode!, out var job);
+                candidateById.TryGetValue(interview.CandidateId ?? string.Empty, out var candidateName);
+
+                string? interviewerName = null;
+                if (interview.Interviewerid.HasValue)
+                {
+                    interviewerById.TryGetValue(interview.Interviewerid.Value, out interviewerName);
+                }
+
+                int? applicationId = null;
+                if (interview.CandidateId is not null && interview.JobCode is not null)
+                {
+                    latestApplicationByCandidateAndJob.TryGetValue(
+                        (interview.CandidateId, interview.JobCode),
+                        out applicationId);
+                }
+
+                result.Add(new DashboardUpcomingInterview
+                {
+                    InterviewId = interview.Id,
+                    ApplicationId = applicationId,
+                    CandidateId = interview.CandidateId,
+                    CandidateName = candidateName,
+                    JobId = job?.Id,
+                    JobTitle = job?.JobTitle,
+                    InterviewerId = interview.Interviewerid,
+                    InterviewerName = interviewerName,
+                    ScheduledAt = new DateTimeOffset(scheduledAtUtc)
+                });
+            }
+
+            return result;
+        }
+
+        private static string? BuildDisplayName(params string?[] nameParts)
+        {
+            var displayName = string.Join(
+                " ",
+                nameParts.Where(part => !string.IsNullOrWhiteSpace(part))
+                    .Select(part => part!.Trim()));
+
+            return string.IsNullOrWhiteSpace(displayName) ? null : displayName;
         }
     }
 }

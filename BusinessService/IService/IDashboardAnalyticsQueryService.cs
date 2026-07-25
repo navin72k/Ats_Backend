@@ -17,5 +17,13 @@ namespace BusinessService.IService
             DateTime utcNow,
             string timeZoneId,
             CancellationToken cancellationToken = default);
+
+        Task<List<DashboardUpcomingInterview>> GetUpcomingInterviewsAsync(
+            string companyId,
+            IReadOnlyCollection<int>? permittedJobIds,
+            int? interviewerId,
+            DateTime utcNow,
+            string timeZoneId,
+            CancellationToken cancellationToken = default);
     }
 }

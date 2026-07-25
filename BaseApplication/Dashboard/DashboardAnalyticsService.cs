@@ -54,6 +54,15 @@ namespace BaseApplication.Dashboard
                 range.TimeZone,
                 cancellationToken);
 
+            var upcomingInterviews =
+                await _dashboardAnalyticsQueryService.GetUpcomingInterviewsAsync(
+                    companyId,
+                    permittedJobIds,
+                    role == 3 ? userId : null,
+                    utcNow,
+                    range.TimeZone,
+                    cancellationToken);
+
             return new DashboardAnalyticsResponse
             {
                 GeneratedAt = utcNow,
@@ -61,7 +70,8 @@ namespace BaseApplication.Dashboard
                 Kpis = kpis,
                 HiringFunnel = charts.HiringFunnel,
                 CandidateStatusDistribution = charts.CandidateStatusDistribution,
-                JobsByDepartment = charts.JobsByDepartment
+                JobsByDepartment = charts.JobsByDepartment,
+                UpcomingInterviews = upcomingInterviews
             };
         }
     }
