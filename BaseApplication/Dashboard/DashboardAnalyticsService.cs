@@ -7,13 +7,16 @@ namespace BaseApplication.Dashboard
     {
         private readonly DashboardDateRangeResolver _dateRangeResolver;
         private readonly IDashboardAccessQueryService _dashboardAccessQueryService;
+        private readonly IDashboardAnalyticsQueryService _dashboardAnalyticsQueryService;
 
         public DashboardAnalyticsService(
             DashboardDateRangeResolver dateRangeResolver,
-            IDashboardAccessQueryService dashboardAccessQueryService)
+            IDashboardAccessQueryService dashboardAccessQueryService,
+            IDashboardAnalyticsQueryService dashboardAnalyticsQueryService)
         {
             _dateRangeResolver = dateRangeResolver;
             _dashboardAccessQueryService = dashboardAccessQueryService;
+            _dashboardAnalyticsQueryService = dashboardAnalyticsQueryService;
         }
 
         public async Task<DashboardAnalyticsResponse> GetDashboardAnalyticsAsync(
@@ -28,20 +31,27 @@ namespace BaseApplication.Dashboard
             var utcNow = DateTime.UtcNow;
             var range = _dateRangeResolver.Resolve(fromDate, toDate, timeZone, utcNow);
 
+            IReadOnlyCollection<int>? permittedJobIds = null;
             if (role == 3)
             {
-                // Resolve and tenant-filter the permitted jobs now. KPI and chart queries
-                // added in later chunks will use this same access boundary.
-                _ = await _dashboardAccessQueryService.GetInterviewerJobIdsAsync(
+                permittedJobIds = await _dashboardAccessQueryService.GetInterviewerJobIdsAsync(
                     userId,
                     companyId,
                     cancellationToken);
             }
 
+            var kpis = await _dashboardAnalyticsQueryService.GetKpisAsync(
+                companyId,
+                permittedJobIds,
+                range,
+                utcNow,
+                cancellationToken);
+
             return new DashboardAnalyticsResponse
             {
                 GeneratedAt = utcNow,
-                Range = range
+                Range = range,
+                Kpis = kpis
             };
         }
     }

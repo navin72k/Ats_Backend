@@ -45,6 +45,7 @@ namespace AtsProject.Configuration
             services.AddScoped<IInterviewScheduleService, InterviewScheduleService>();
             services.AddScoped<IJobApplicationService, JobApplicationService>();
             services.AddScoped<IDashboardAccessQueryService, DashboardAccessQueryService>();
+            services.AddScoped<IDashboardAnalyticsQueryService, DashboardAnalyticsQueryService>();
             services.AddScoped<IDashboardSummaryQueryService, DashboardSummaryQueryService>();
             services.AddScoped<DashboardSummary>();
             services.AddScoped<DashboardDateRangeResolver>();

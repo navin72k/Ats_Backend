@@ -8,7 +8,6 @@ namespace AtsProject.Controllers.Module.BaseList
 {
     
     [ApiController]
-    [AllowAnonymous]
     [Route("api/v1/BaseList")]
     public class ListItemController : BaseController
     {
