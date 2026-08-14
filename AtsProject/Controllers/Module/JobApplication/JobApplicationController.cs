@@ -243,5 +243,39 @@ namespace AtsProject.Controllers.Module.JobApplication
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+        [HttpPut]
+        [Route("ChangeApplicationStatus")]
+        public async Task<IActionResult> ChangeApplicationStatus(int? id, string status)
+        {
+            try
+            {
+                if (!id.HasValue || id.Value <= 0)
+                {
+                    await _logger.Add("A valid job application id is required");
+                    return BadRequest("A valid job application id is required.");
+                }
+
+                if (string.IsNullOrWhiteSpace(status))
+                {
+                    await _logger.Add("Job application status is required");
+                    return BadRequest("Job application status is required.");
+                }
+
+                var result = await _jobApplicationBase.ChangeApplicationStatusBase(id, status);
+                if (!result.IsSuccess)
+                {
+                    await _logger.Add(result.Message);
+                    return BadRequest(result);
+                }
+
+                await _logger.Add("Job application status updated successfully");
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Api returning status code 500 internal server error", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred while updating the job application status.");
+            }
+        }
     }
 }

@@ -82,5 +82,55 @@ namespace BusinessService.Service
             var mappdedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(JodApplicationList);
             return mappdedJobApplicationList;
         }
+        public async Task<ResponseMessage> ChangeApplicationStatus(int? id, string status)
+        {
+            if (!id.HasValue || id.Value <= 0)
+            {
+                return new ResponseMessage { IsSuccess = false, Message = "A valid job application id is required." };
+            }
+
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                return new ResponseMessage { IsSuccess = false, Message = "Job application status is required." };
+            }
+
+            try
+            {
+                var jobApplication = new JobApplication
+                {
+                    JobApplicationId = id.Value,
+                    Status = status.Trim()
+                };
+
+                _jobApplicationDbContext.jobApplications.Attach(jobApplication);
+                _jobApplicationDbContext.Entry(jobApplication)
+                    .Property(application => application.Status)
+                    .IsModified = true;
+
+                var affectedRows = await _jobApplicationDbContext.SaveChangesAsync();
+                if (affectedRows == 0)
+                {
+                    return new ResponseMessage { IsSuccess = false, Message = "Job application not found." };
+                }
+
+                return new ResponseMessage { IsSuccess = true, Message = "Job application status updated successfully." };
+            }
+            catch (DbUpdateException)
+            {
+                return new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = "Unable to update the job application status due to a database error."
+                };
+            }
+            catch (Exception)
+            {
+                return new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = "An unexpected error occurred while updating the job application status."
+                };
+            }
+        }
     }
 }

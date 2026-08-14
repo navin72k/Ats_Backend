@@ -225,6 +225,10 @@ namespace BaseApplication.JobApplication
             }
             return jobapplicationlist;
         }
+        public async Task<ResponseMessage> ChangeApplicationStatusBase(int? id, string status)
+        {
+            return await _jobApplicationService.ChangeApplicationStatus(id, status);
+        }
         public async Task<JobApplicationProcessSummary> GetJobApplicationSummary(int jobid)
         {
             var jobapplicationlist = await _jobApplicationService.GetJobApplicationByJobId(jobid);
