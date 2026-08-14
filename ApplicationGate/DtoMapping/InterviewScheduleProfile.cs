@@ -10,7 +10,7 @@ namespace ApplicationGate.DtoMapping
     {
         public InterviewScheduleProfile()
         {
-            CreateMap<InterviewScheduleProfile, InterviewScheduleDto>().ReverseMap();
+            CreateMap<InterviewSchedule, InterviewScheduleDto>().ReverseMap();
         }
     }
 }

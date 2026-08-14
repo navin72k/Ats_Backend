@@ -15,13 +15,17 @@ namespace BaseApplication.JobApplication
         private readonly ICandidateService _candidateService;
         private readonly IitemListService _iitemListService;
         private readonly ItemListBase _itemList;
-        public JobApplicationBase(IJobApplicationService jobApplicationService, IJobPostingService jobPostingService, ICandidateService candidateService, IitemListService iitemListService, ItemListBase itemListBase)
+        private readonly IInterviewScheduleService _interviewScheduleService;
+        public JobApplicationBase(IJobApplicationService jobApplicationService, IJobPostingService jobPostingService, 
+            ICandidateService candidateService, IitemListService iitemListService, ItemListBase itemListBase,
+            IInterviewScheduleService interviewScheduleService)
         {
             _jobApplicationService = jobApplicationService;
             _jobPostingService = jobPostingService;
             _candidateService = candidateService;
             _iitemListService = iitemListService;
             _itemList= itemListBase;
+            _interviewScheduleService = interviewScheduleService;
         }
         public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationBase()
         {
@@ -225,9 +229,28 @@ namespace BaseApplication.JobApplication
             }
             return jobapplicationlist;
         }
-        public async Task<ResponseMessage> ChangeApplicationStatusBase(int? id, string status)
+        public async Task<ResponseMessage> ChangeApplicationStatusBase(int? id, string status,string updatedBy)
         {
-            return await _jobApplicationService.ChangeApplicationStatus(id, status);
+            var response = await _jobApplicationService.ChangeApplicationStatus(id, status);
+            if (response.IsSuccess)
+            {
+                var jobapplication= await _jobApplicationService.GetJobApplicationByIdAsync(id);
+                var requestdata = new InterviewScheduleDto
+                {
+                    CandidateId = jobapplication.CandidateId,
+                    JobCode = jobapplication.JobCode,
+                    Interviewerid = null,
+                    InterviewRound = 1,
+                    ScheduledDate = null,
+                    ScheduleFromTime = null,
+                    ScheduleToTime = null,
+                    CreatedDate = DateTime.Now,
+                    CreatedBy = updatedBy,
+                    ScheduledStatus = 0
+                };
+                var result = await _interviewScheduleService.AddInterviewScheduleAsync(requestdata);
+            }
+            return response;
         }
         public async Task<JobApplicationProcessSummary> GetJobApplicationSummary(int jobid)
         {

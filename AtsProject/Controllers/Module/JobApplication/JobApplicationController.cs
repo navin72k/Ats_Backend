@@ -260,8 +260,8 @@ namespace AtsProject.Controllers.Module.JobApplication
                     await _logger.Add("Job application status is required");
                     return BadRequest("Job application status is required.");
                 }
-
-                var result = await _jobApplicationBase.ChangeApplicationStatusBase(id, status);
+                var Authority=_getLogedUser.GetUserId();
+                var result = await _jobApplicationBase.ChangeApplicationStatusBase(id, status, Authority);
                 if (!result.IsSuccess)
                 {
                     await _logger.Add(result.Message);

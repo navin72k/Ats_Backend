@@ -33,11 +33,18 @@ namespace BusinessService.Service
         }
         public async Task<ResponseMessage> AddInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto)
         {
-            if(interviewScheduleDto == null) return new ResponseMessage { Message = "Please fill data", IsSuccess = false };
-            var mappedData = _mapper.Map<InterviewScheduleDto, InterviewSchedule>(interviewScheduleDto);
-            _interviewScheduleDbContext.interviewSchedules.Add(mappedData);
-            await _interviewScheduleDbContext.SaveChangesAsync();
-            return new ResponseMessage { Message = "Data Saved Successfully", IsSuccess = true };
+            try
+            {
+                if (interviewScheduleDto == null) return new ResponseMessage { Message = "Please fill data", IsSuccess = false };
+                var mappedData = _mapper.Map<InterviewScheduleDto, InterviewSchedule>(interviewScheduleDto);
+                _interviewScheduleDbContext.interviewSchedules.Add(mappedData);
+                await _interviewScheduleDbContext.SaveChangesAsync();
+                return new ResponseMessage { Message = "Data Saved Successfully", IsSuccess = true };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseMessage { Message = ex.Message, IsSuccess = false };
+            }
         }
         public async Task<ResponseMessage> UpdateInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto)
         {

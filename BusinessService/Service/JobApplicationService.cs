@@ -15,6 +15,7 @@ namespace BusinessService.Service
         private readonly JobApplicationDbContext _jobApplicationDbContext;
         private readonly IMapper _mapper;
         
+
         public JobApplicationService(IMapper mapper, JobApplicationDbContext jobApplicationDbContext)
         {
             _mapper = mapper;
@@ -108,6 +109,10 @@ namespace BusinessService.Service
                     .IsModified = true;
 
                 var affectedRows = await _jobApplicationDbContext.SaveChangesAsync();
+
+                // Important: remove the partial entity from EF Core tracking.
+                _jobApplicationDbContext.Entry(jobApplication).State = EntityState.Detached;
+
                 if (affectedRows == 0)
                 {
                     return new ResponseMessage { IsSuccess = false, Message = "Job application not found." };
