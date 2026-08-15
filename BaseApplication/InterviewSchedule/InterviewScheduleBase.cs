@@ -15,9 +15,9 @@ namespace BaseApplication.InterviewSchedule
 
         #region Get
 
-        public async Task<IEnumerable<InterviewScheduleDto>> GetInterviewScheduleBase()
+        public async Task<IEnumerable<InterviewScheduleDto>> GetAllInterviewScheduleBase()
         {
-            var scheduleData = await _interviewScheduleService.GetInterviewScheduleAsync();
+            var scheduleData = await _interviewScheduleService.GetAllInterviewScheduleAsync();
 
             if (scheduleData == null || !scheduleData.Any())
                 return Enumerable.Empty<InterviewScheduleDto>();
@@ -33,6 +33,20 @@ namespace BaseApplication.InterviewSchedule
             return await _interviewScheduleService.GetInterviewScheduleByIdAsync(id);
         }
 
+        public async Task<IEnumerable<InterviewScheduleDto>> GetInterviewSchedulePendingBase()
+        {
+            var scheduleData = await _interviewScheduleService.GetInterviewSchedulePendingAsync();
+            if (scheduleData == null || !scheduleData.Any())
+                return Enumerable.Empty<InterviewScheduleDto>();
+            return scheduleData;
+        }
+        public async Task<IEnumerable<InterviewScheduleDto>> GetInterviewScheduledBase()
+        {
+            var scheduleData = await _interviewScheduleService.GetInterviewScheduledAsync();
+            if (scheduleData == null || !scheduleData.Any())
+                return Enumerable.Empty<InterviewScheduleDto>();
+            return scheduleData;
+        }
         #endregion
 
         #region Add

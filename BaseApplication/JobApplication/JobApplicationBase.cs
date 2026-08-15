@@ -232,7 +232,7 @@ namespace BaseApplication.JobApplication
         public async Task<ResponseMessage> ChangeApplicationStatusBase(int? id, string status,string updatedBy)
         {
             var response = await _jobApplicationService.ChangeApplicationStatus(id, status);
-            if (response.IsSuccess)
+            if (response.IsSuccess && status == "4")
             {
                 var jobapplication= await _jobApplicationService.GetJobApplicationByIdAsync(id);
                 var requestdata = new InterviewScheduleDto

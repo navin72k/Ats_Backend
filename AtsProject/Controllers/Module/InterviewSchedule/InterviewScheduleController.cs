@@ -31,7 +31,7 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
             try
             {
                 await _logger.Add("Fetching all Job Application");
-                var data = await _interviewScheduleBase.GetInterviewScheduleBase();
+                var data = await _interviewScheduleBase.GetAllInterviewScheduleBase();
                 if (data == null && !data.Any())
                 {
                     await _logger.Add("Get Scheduled Interview Api not found data");
@@ -70,6 +70,52 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+        [HttpGet]
+        [Route("GetPendingInterview")]
+        public async Task<IActionResult> GetAllPendingScheduledInterview()
+        {
+            try
+            {
+                await _logger.Add("Fetching all Job Application");
+                var data = await _interviewScheduleBase.GetInterviewSchedulePendingBase();
+                if (data == null && !data.Any())
+                {
+                    await _logger.Add("Get Scheduled Interview Api not found data");
+                    return NotFound(data);
+                }
+                await _logger.Add("Get Scheduled Interview Api Retrive Data Successfully");
+                var mappedData = _mapper.Map<IEnumerable<InterviewScheduleResponse>>(data);
+                return Ok(mappedData);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+        [HttpGet]
+        [Route("GetScheduledInterviewDetails")]
+        public async Task<IActionResult> GetAllScheduledInterviewDetails()
+        {
+            try
+            {
+                await _logger.Add("Fetching all Job Application");
+                var data = await _interviewScheduleBase.GetInterviewScheduledBase();
+                if (data == null && !data.Any())
+                {
+                    await _logger.Add("Get Scheduled Interview Api not found data");
+                    return NotFound(data);
+                }
+                await _logger.Add("Get Scheduled Interview Api Retrive Data Successfully");
+                var mappedData = _mapper.Map<IEnumerable<InterviewScheduleResponse>>(data);
+                return Ok(mappedData);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
         [HttpPost]
         [Route("AddInterview")]
         public async Task<IActionResult> ScheudleInterview([FromBody]InterviewSchedulePostRequest interviewSchedulePost)
@@ -81,7 +127,11 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
                     await _logger.Add("No data found to add");
                     return NotFound("Please fill data");
                 }
+                var Authority = _getLogedUser.GetUserId();
                 var mappeddata = _mapper.Map<InterviewScheduleDto>(interviewSchedulePost);
+                mappeddata.CreatedBy = Authority;
+                mappeddata.CreatedDate = DateTime.Now;
+                mappeddata.ScheduledStatus = 1;
                 var result = await _interviewScheduleBase.AddInterviewScheduleBase(mappeddata);
                 if (result.IsSuccess)
                 {
@@ -108,8 +158,10 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
                     await _logger.Add("No data found to update");
                     return NotFound("Please fill data");
                 }
-
+                var Authority = _getLogedUser.GetUserId();
                 var mappedData = _mapper.Map<InterviewScheduleDto>(interviewSchedulePutRequest);
+                mappedData.ModifiedBy = Authority;
+                mappedData.ModifiedDate = DateTime.Now;
 
                 var result = await _interviewScheduleBase.UpdateInterviewScheduleBase(mappedData);
 

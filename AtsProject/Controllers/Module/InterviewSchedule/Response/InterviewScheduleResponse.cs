@@ -8,7 +8,7 @@ namespace AtsProject.Controllers.Module.InterviewSchedule.Response
         public int? Id { get; set; }
         [JsonPropertyName("Candiate Id")]
         public string? CandidateId { get; set; }
-        [JsonPropertyName("Json Code")]
+        [JsonPropertyName("Job Code")]
         public string? JobCode { get; set; }
         [JsonPropertyName("Interviewer Id")]
         public int? Interviewerid { get; set; }
