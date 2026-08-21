@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using ApplicationGate.DbContext;
+using AutoMapper;
 using BusinessModelLayer.EntityDto;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
@@ -11,10 +12,13 @@ namespace BaseApplication.ItemList
     {
         private readonly IitemListService _itemListService;
         private readonly IMapper _mapper;
-        public ItemListBase(IitemListService itemListService,IMapper mapper)
+        private readonly IInterviewConfigurationService _interviewConfigurationservice;
+
+        public ItemListBase(IitemListService itemListService,IMapper mapper, IInterviewConfigurationService interviewConfigurationservice)
         {
             _itemListService = itemListService;
             _mapper = mapper;
+            _interviewConfigurationservice = interviewConfigurationservice;
         }
         public async Task<IEnumerable<ItemListResponse>> GetAll()
         {
@@ -82,6 +86,21 @@ namespace BaseApplication.ItemList
             var data = await _itemListService.GetGenericListByType(listtype);
             var mappedData = _mapper.Map<IEnumerable<ItemListResponse>>(data);
             return mappedData;
+        }
+        public async Task<IEnumerable<ItemListResponse>>GetInterviewerListByJobId(int? jobid)
+        {
+            var data= await _interviewConfigurationservice.GetInterviewersByjobid(jobid);
+            var UserList = await _itemListService.GetGenericListByType("User");
+            var Interviewrlist=new List<ItemListResponse>();
+            foreach(var item in data)
+            {
+                Interviewrlist.Add(new ItemListResponse
+                {
+                    id = item.InterviewrId.ToString(),
+                    Name = UserList.FirstOrDefault(x => x.Item == item.InterviewrId.ToString())?.ItemDescription ?? "Unknown User"
+                });
+            }
+            return Interviewrlist;
         }
     }
 }

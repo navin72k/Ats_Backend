@@ -225,5 +225,25 @@ namespace AtsProject.Controllers.Module.BaseList
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+        [HttpGet]
+        [Route("InterviewerListByJobId")]
+        public async Task<ActionResult> GetInterviewerListByJobId(int? jobid)
+        {
+            try
+            {
+                var data = await _itemList.GetInterviewerListByJobId(jobid);
+                if (data == null)
+                {
+                    await _logger.Add("Item List Get Interviewer List By Job Id", "Api status code returning 404 (Not Found)");
+                    return StatusCode(StatusCodes.Status404NotFound, "Interviewer list not found");
+                }
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Item List Get Interviewer List By Job Id", "Api status code returning status 500 (Internal server error)");
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
     }
 }

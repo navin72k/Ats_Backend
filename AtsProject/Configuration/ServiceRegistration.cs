@@ -11,6 +11,7 @@ using BaseApplication.InterviewSchedule;
 using BaseApplication.ItemList;
 using BaseApplication.JobApplication;
 using BaseApplication.JobPosting;
+using BaseApplication.JobDescription;
 using BaseApplication.ProfileData;
 using BusinessModelLayer.EntityDto;
 using BusinessService.IService;
@@ -57,6 +58,11 @@ namespace AtsProject.Configuration
             services.AddScoped<IFileService, FileService>();
             services.AddScoped<IResumeService, ResumeService>();
             services.AddScoped<IJobPostingService, JobPostingService>();
+            services.AddHttpClient<IJobDescriptionService, JobDescriptionService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(60);
+            });
+            services.AddScoped<JobDescriptionBase>();
             services.AddScoped<JobApplicationBase>();
             services.AddScoped<CandidateBase>();
             services.AddScoped<JobPostingBase>();
