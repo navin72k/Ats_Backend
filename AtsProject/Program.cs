@@ -26,10 +26,36 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    var signingKeyValue = builder.Configuration["Jwt:Key"];
+    var encryptionKeyValue = builder.Configuration["Jwt:EncryptionKey"];
+    var issuer = builder.Configuration["Jwt:Issuer"];
+    var audience = builder.Configuration["Jwt:Audience"];
+
+    if (string.IsNullOrWhiteSpace(signingKeyValue))
+        throw new InvalidOperationException("Jwt:Key must be configured.");
+    if (string.IsNullOrWhiteSpace(encryptionKeyValue))
+        throw new InvalidOperationException("Jwt:EncryptionKey must be configured.");
+    if (string.IsNullOrWhiteSpace(issuer))
+        throw new InvalidOperationException("Jwt:Issuer must be configured.");
+    if (string.IsNullOrWhiteSpace(audience))
+        throw new InvalidOperationException("Jwt:Audience must be configured.");
+
+    byte[] encryptionKeyBytes;
+    try
+    {
+        encryptionKeyBytes = Convert.FromBase64String(encryptionKeyValue);
+    }
+    catch (FormatException ex)
+    {
+        throw new InvalidOperationException("Jwt:EncryptionKey must be a valid Base64 value.", ex);
+    }
+
+    if (encryptionKeyBytes.Length != 32)
+        throw new InvalidOperationException("Jwt:EncryptionKey must decode to exactly 32 bytes for A256KW.");
+
     var signingKey = new SymmetricSecurityKey(
-        Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!));
-    var decryptionKey = new SymmetricSecurityKey(
-        Convert.FromBase64String(builder.Configuration["Jwt:EncryptionKey"]!));
+        Encoding.UTF8.GetBytes(signingKeyValue));
+    var decryptionKey = new SymmetricSecurityKey(encryptionKeyBytes);
 
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -37,27 +63,13 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidAudience = builder.Configuration["Jwt:Audience"],
+        ValidIssuer = issuer,
+        ValidAudience = audience,
         IssuerSigningKey = signingKey,
         TokenDecryptionKey = decryptionKey,
-        //ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 },
         ClockSkew = TimeSpan.FromMinutes(1)
     };
 
-    options.Events = new JwtBearerEvents
-    {
-        OnAuthenticationFailed = context =>
-        {
-            Console.WriteLine($"❌ Auth failed: {context.Exception.Message}");
-            return Task.CompletedTask;
-        },
-        OnTokenValidated = context =>
-        {
-            Console.WriteLine("✅ Token validated successfully");
-            return Task.CompletedTask;
-        }
-    };
 });
 
 builder.Services.AddAuthorization();

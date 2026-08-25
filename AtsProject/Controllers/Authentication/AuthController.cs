@@ -190,6 +190,27 @@ namespace AtsProject.Controllers.Authentication
 
         private string CreateToken(UserCredentials request, int userId, string? companyId, int lifetimeMinutes)
         {
+            const int maximumTokenLifetimeMinutes = 7 * 24 * 60;
+            if (lifetimeMinutes < 1 || lifetimeMinutes > maximumTokenLifetimeMinutes)
+            {
+                throw new InvalidOperationException(
+                    $"Jwt:TokenLifetimeMinutes must be between 1 and {maximumTokenLifetimeMinutes} minutes.");
+            }
+
+            var signingKeyValue = _configuration["Jwt:Key"];
+            var encryptionKeyValue = _configuration["Jwt:EncryptionKey"];
+            var issuer = _configuration["Jwt:Issuer"];
+            var audience = _configuration["Jwt:Audience"];
+
+            if (string.IsNullOrWhiteSpace(signingKeyValue))
+                throw new InvalidOperationException("Jwt:Key must be configured.");
+            if (string.IsNullOrWhiteSpace(encryptionKeyValue))
+                throw new InvalidOperationException("Jwt:EncryptionKey must be configured.");
+            if (string.IsNullOrWhiteSpace(issuer))
+                throw new InvalidOperationException("Jwt:Issuer must be configured.");
+            if (string.IsNullOrWhiteSpace(audience))
+                throw new InvalidOperationException("Jwt:Audience must be configured.");
+
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
@@ -205,12 +226,20 @@ namespace AtsProject.Controllers.Authentication
 
             // Signing (proves the token wasn't tampered with)
             var signingKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+                Encoding.UTF8.GetBytes(signingKeyValue));
             var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha512);
 
             // Encryption (hides the claim contents)
             // Must be exactly 32 bytes (256 bits) for Aes256KW key-wrapping
-            var encryptionKeyBytes = Convert.FromBase64String(_configuration["Jwt:EncryptionKey"]!);
+            byte[] encryptionKeyBytes;
+            try
+            {
+                encryptionKeyBytes = Convert.FromBase64String(encryptionKeyValue);
+            }
+            catch (FormatException ex)
+            {
+                throw new InvalidOperationException("Jwt:EncryptionKey must be a valid Base64 value.", ex);
+            }
 
             if (encryptionKeyBytes.Length != 32)
             {
@@ -227,8 +256,8 @@ namespace AtsProject.Controllers.Authentication
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Issuer = _configuration["Jwt:Issuer"],
-                Audience = _configuration["Jwt:Audience"],
+                Issuer = issuer,
+                Audience = audience,
                 Expires = DateTime.UtcNow.AddMinutes(lifetimeMinutes),
                 SigningCredentials = signingCredentials,
                 EncryptingCredentials = encryptingCredentials
@@ -252,85 +281,6 @@ namespace AtsProject.Controllers.Authentication
             await _logger.Add($"User {userId} logged out");
 
             return Ok(new { message = "Logged out successfully" });
-        }
-
-        [HttpGet]
-        [Route("TestTokenRoundTrip")]
-        [AllowAnonymous]
-        public IActionResult TestTokenRoundTrip()
-        {
-            Microsoft.IdentityModel.Logging.IdentityModelEventSource.ShowPII = true;
-            var sb = new System.Text.StringBuilder();
-
-            string signingKeyString = _configuration["Jwt:Key"]!;
-            string encryptionKeyBase64 = _configuration["Jwt:EncryptionKey"]!;
-            string issuer = _configuration["Jwt:Issuer"]!;
-            string audience = _configuration["Jwt:Audience"]!;
-
-            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKeyString));
-            var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha512);
-
-            var encryptionKeyBytes = Convert.FromBase64String(encryptionKeyBase64);
-            sb.AppendLine($"Encryption key length: {encryptionKeyBytes.Length} bytes");
-
-            var encryptionKey = new SymmetricSecurityKey(encryptionKeyBytes);
-            var encryptingCredentials = new EncryptingCredentials(
-                encryptionKey,
-                SecurityAlgorithms.Aes256KW,
-                SecurityAlgorithms.Aes256CbcHmacSha512);
-
-            var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, "test@example.com"),
-        new Claim(ClaimTypes.Name, "test@example.com")
-    };
-
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(claims),
-                Issuer = issuer,
-                Audience = audience,
-                Expires = DateTime.UtcNow.AddMinutes(30),
-                SigningCredentials = signingCredentials,
-                EncryptingCredentials = encryptingCredentials
-            };
-
-            var handler = new JwtSecurityTokenHandler();
-            var token = handler.CreateToken(tokenDescriptor);
-            string tokenString = handler.WriteToken(token);
-            sb.AppendLine("Generated token:");
-            sb.AppendLine(tokenString);
-
-            var validationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                ValidIssuer = issuer,
-                ValidAudience = audience,
-                IssuerSigningKey = signingKey,
-                TokenDecryptionKey = new SymmetricSecurityKey(encryptionKeyBytes),
-                //ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha512 },
-                ClockSkew = TimeSpan.FromMinutes(1)
-            };
-
-            try
-            {
-                var principal = handler.ValidateToken(tokenString, validationParameters, out _);
-                sb.AppendLine("✅ VALIDATION SUCCESS");
-                foreach (var claim in principal.Claims)
-                    sb.AppendLine($"  {claim.Type}: {claim.Value}");
-            }
-            catch (Exception ex)
-            {
-                sb.AppendLine("❌ VALIDATION FAILED");
-                sb.AppendLine(ex.GetType().Name);
-                sb.AppendLine(ex.Message);
-                sb.AppendLine(ex.StackTrace);
-            }
-
-            return Content(sb.ToString(), "text/plain");
         }
 
         [HttpPost]
