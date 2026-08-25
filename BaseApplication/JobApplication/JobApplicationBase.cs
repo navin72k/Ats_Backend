@@ -1,10 +1,12 @@
 ﻿using ApplicationGate.Entities;
 using BaseApplication.ItemList;
 using BusinessModelLayer.EntityDto;
+using BusinessModelLayer.NonEntity;
 using BusinessModelLayer.Response;
 using BusinessService.IService;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 namespace BaseApplication.JobApplication
 {
@@ -279,6 +281,103 @@ namespace BaseApplication.JobApplication
                 OfferRejecetd = statusCount.GetValueOrDefault("11"),
                 Joined = statusCount.GetValueOrDefault("12")
             };
+        }
+
+        public async Task<IEnumerable<CandidateJobApplication>> GetJobApplicationBaseBYCandidate(string candidateId)
+        {
+            var applications = (await _jobApplicationService.GetJobApplicationByCandidate(candidateId))?.ToList()
+                ?? new List<JobApplicationDto>();
+
+            if (applications.Count == 0)
+                return Enumerable.Empty<CandidateJobApplication>();
+
+            var candidate = await _candidateService.GetCandiateByIdAsync(candidateId);
+
+            // These calls remain sequential because ItemListBase uses scoped services that may share a DbContext.
+            var processLookup = BuildLookup(await _itemList.GetListByListId("HrProcess"));
+            var departmentLookup = BuildLookup(await _itemList.GetDepartmentList());
+            var designationLookup = BuildLookup(await _itemList.GetDesignationList());
+            var sectionLookup = BuildLookup(await _itemList.GetSectionList());
+            var companyLookup = BuildLookup(await _itemList.GetCompanyList());
+            var criticalSkillLookup = BuildLookup(await _itemList.GetGenericListByType("CriticalSkill"));
+            var softSkillLookup = BuildLookup(await _itemList.GetGenericListByType("SoftSkill"));
+            var optionalSkillLookup = BuildLookup(await _itemList.GetGenericListByType("OptionalSkill"));
+
+            // Fetch each referenced job only once, even if duplicate application rows exist.
+            var jobsById = new Dictionary<int, JobPostingDto>();
+            foreach (var jobId in applications.Where(x => x.JobId.HasValue)
+                         .Select(x => x.JobId!.Value)
+                         .Distinct())
+            {
+                var job = await _jobPostingService.GetJobPostingById(jobId);
+                if (job != null)
+                    jobsById[jobId] = job;
+            }
+
+            var candidateName = candidate == null
+                ? null
+                : string.Join(" ", new[] { candidate.FirstName, candidate.MiddleName, candidate.LastName }
+                    .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            var criticalSkills = MapIdsToNames(candidate?.Crit_Skills, criticalSkillLookup);
+            var softSkills = MapIdsToNames(candidate?.Soft_Skills, softSkillLookup);
+            var optionalSkills = MapIdsToNames(candidate?.Opt_Skills, optionalSkillLookup);
+
+            return applications.Select(row =>
+            {
+                JobPostingDto? job = null;
+                if (row.JobId.HasValue)
+                    jobsById.TryGetValue(row.JobId.Value, out job);
+
+                return new CandidateJobApplication
+                {
+                    CandidateId = row.CandidateId ?? candidate?.CID ?? candidateId,
+                    CandidateName = candidateName,
+                    JobTitle = job?.JOB_Title,
+                    JobDescription = job?.JOB_Description,
+                    JobCode = row.JobCode ?? job?.JOB_CODE,
+                    Department = GetLookupValue(job?.Dept_id, departmentLookup),
+                    Section = GetLookupValue(job?.Sec_id, sectionLookup),
+                    Designation = GetLookupValue(job?.Des_Id, designationLookup),
+                    CompanyId = job?.Coid,
+                    CompanyName = GetLookupValue(job?.Coid, companyLookup),
+                    CriticalSkills = criticalSkills,
+                    SoftSkills = softSkills,
+                    OptionalSkills = optionalSkills,
+                    ApplicationStatus = GetLookupValue(row.Status, processLookup),
+                    ResumeScore = row.ResumeScore,
+                    FinalInterviewScore = row.FinalInterviewScore
+                };
+            }).ToList();
+
+            static Dictionary<string, string> BuildLookup(IEnumerable<ItemListResponse>? items)
+            {
+                return (items ?? Enumerable.Empty<ItemListResponse>())
+                    .Where(x => !string.IsNullOrWhiteSpace(x.id))
+                    .GroupBy(x => x.id!.Trim(), StringComparer.OrdinalIgnoreCase)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group.First().Name ?? group.Key,
+                        StringComparer.OrdinalIgnoreCase);
+            }
+
+            static string? GetLookupValue(string? id, IReadOnlyDictionary<string, string> lookup)
+            {
+                if (string.IsNullOrWhiteSpace(id))
+                    return null;
+
+                var key = id.Trim();
+                return lookup.TryGetValue(key, out var name) ? name : key;
+            }
+
+            static string? MapIdsToNames(string? ids, IReadOnlyDictionary<string, string> lookup)
+            {
+                if (string.IsNullOrWhiteSpace(ids))
+                    return null;
+
+                return string.Join(", ", ids.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(id => lookup.TryGetValue(id, out var name) ? name : id));
+            }
         }
     }
 }

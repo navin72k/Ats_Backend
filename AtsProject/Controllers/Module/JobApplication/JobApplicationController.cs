@@ -243,6 +243,33 @@ namespace AtsProject.Controllers.Module.JobApplication
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+        [HttpGet]
+        [Route("GetApplicationByCandidateId")]
+        public async Task<IActionResult> GetJobApplicationByCandidateId()
+        {
+            try
+            {
+                string candidateId = _getLogedUser.GetUserId();
+                var applications = (await _jobApplicationBase
+                    .GetJobApplicationBaseBYCandidate(candidateId.Trim())).ToList();
+
+                if (applications.Count == 0)
+                {
+                    await _logger.Add("No job applications found for candidate");
+                    return NotFound(applications);
+                }
+
+                await _logger.Add("Job applications retrieved successfully for candidate");
+                return Ok(applications);
+            }
+            catch (Exception ex)
+            {
+                await _logger.Add("Api returning status code 500 internal server error", ex.Message);
+                return StatusCode(
+                    StatusCodes.Status500InternalServerError,
+                    "An unexpected error occurred while retrieving candidate job applications.");
+            }
+        }
         [HttpPut]
         [Route("ChangeApplicationStatus")]
         public async Task<IActionResult> ChangeApplicationStatus(int? id, string status)

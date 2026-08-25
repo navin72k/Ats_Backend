@@ -137,5 +137,17 @@ namespace BusinessService.Service
                 };
             }
         }
+        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByCandidate(string candidateId)
+        {
+            if (string.IsNullOrWhiteSpace(candidateId))
+            {
+                return new List<JobApplicationDto>();
+            }
+            var jobApplicationList = await _jobApplicationDbContext.jobApplications
+                .Where(jb => jb.CandidateId == candidateId)
+                .ToListAsync();
+            var mappedJobApplicationList = _mapper.Map<IEnumerable<JobApplicationDto>>(jobApplicationList);
+            return mappedJobApplicationList;
+        }
     }
 }
