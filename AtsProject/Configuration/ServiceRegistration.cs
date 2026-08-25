@@ -13,6 +13,7 @@ using BaseApplication.JobApplication;
 using BaseApplication.JobPosting;
 using BaseApplication.JobDescription;
 using BaseApplication.ProfileData;
+using BaseApplication.ResumeParser;
 using BusinessModelLayer.EntityDto;
 using BusinessService.IService;
 using BusinessService.Service;
@@ -63,6 +64,11 @@ namespace AtsProject.Configuration
                 client.Timeout = TimeSpan.FromSeconds(60);
             });
             services.AddScoped<JobDescriptionBase>();
+            services.AddHttpClient<IResumeParserService, ResumeParserService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(120);
+            });
+            services.AddScoped<ResumeParserBase>();
             services.AddScoped<JobApplicationBase>();
             services.AddScoped<CandidateBase>();
             services.AddScoped<JobPostingBase>();

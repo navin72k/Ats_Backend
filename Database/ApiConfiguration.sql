@@ -52,3 +52,20 @@ BEGIN
     );
 END;
 GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM dbo.ApiConfiguration
+    WHERE Name = 'ResumeParser'
+)
+BEGIN
+    INSERT INTO dbo.ApiConfiguration (Name, ApiUrl, ApiKey)
+    VALUES
+    (
+        'ResumeParser',
+        'https://resume-parser-api-qg5s.onrender.com/api/v1/resumes/parse',
+        NULL
+    );
+END;
+GO
