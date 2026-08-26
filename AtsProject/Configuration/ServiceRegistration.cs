@@ -14,6 +14,7 @@ using BaseApplication.JobPosting;
 using BaseApplication.JobDescription;
 using BaseApplication.ProfileData;
 using BaseApplication.ResumeParser;
+using AtsProject.Services.DocumentConversion;
 using BusinessModelLayer.EntityDto;
 using BusinessService.IService;
 using BusinessService.Service;
@@ -57,6 +58,7 @@ namespace AtsProject.Configuration
             services.AddScoped<GetLogedUserProfile>();
             services.AddScoped<IPasswordHasher<UserCredentials>, PasswordHasher<UserCredentials>>();
             services.AddScoped<IFileService, FileService>();
+            services.AddScoped<IResumeDocumentConverter, SyncfusionResumeDocumentConverter>();
             services.AddScoped<IResumeService, ResumeService>();
             services.AddScoped<IJobPostingService, JobPostingService>();
             services.AddHttpClient<IJobDescriptionService, JobDescriptionService>(client =>

@@ -18,6 +18,8 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.0" />
     <PackageReference Include="Microsoft.Extensions.Caching.SqlServer" Version="10.0.8" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.14.14" />
+    <PackageReference Include="Syncfusion.DocIORenderer.Net.Core" Version="34.2.4" />
+    <PackageReference Include="Syncfusion.Licensing" Version="34.2.4" />
   </ItemGroup>
 
   <ItemGroup>

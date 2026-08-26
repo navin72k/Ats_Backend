@@ -3,9 +3,19 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using Syncfusion.Licensing;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var syncfusionLicenseKey = builder.Configuration["Syncfusion:LicenseKey"];
+if (string.IsNullOrWhiteSpace(syncfusionLicenseKey))
+{
+    throw new InvalidOperationException(
+        "Syncfusion:LicenseKey must be configured for resume conversion.");
+}
+
+SyncfusionLicenseProvider.RegisterLicense(syncfusionLicenseKey);
 
 // Controllers
 builder.Services.AddControllers(options =>

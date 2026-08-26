@@ -1,6 +1,7 @@
 ﻿using AtsProject.Configuration;
 using AtsProject.Controllers.Module.ResumeBank.Request;
 using AtsProject.Controllers.Module.ResumeBank.Response;
+using AtsProject.Services.DocumentConversion;
 using AutoMapper;
 using BaseApplication.FileStorage;
 using BaseApplication.ProfileData;
@@ -23,14 +24,22 @@ namespace AtsProject.Controllers.Module.ResumeBank
         private readonly IFileService _fileService;
         private readonly ILoggerService _logger;
         private readonly GetLogedUserProfile _getLogedUserProfile;
+        private readonly IResumeDocumentConverter _documentConverter;
 
-        public ResumeBankController(IResumeService resumeService, IMapper mapper, IFileService fileService, ILoggerService logger, GetLogedUserProfile getLogedUserProfile)
+        public ResumeBankController(
+            IResumeService resumeService,
+            IMapper mapper,
+            IFileService fileService,
+            ILoggerService logger,
+            GetLogedUserProfile getLogedUserProfile,
+            IResumeDocumentConverter documentConverter)
         {
             _resumeService = resumeService;
             _mapper = mapper;
             _fileService = fileService;
             _logger = logger;
             _getLogedUserProfile = getLogedUserProfile;
+            _documentConverter = documentConverter;
         }
         [HttpGet]
         [Route("GetAllResumes")]
@@ -108,80 +117,75 @@ namespace AtsProject.Controllers.Module.ResumeBank
             try
             {
                 await _logger.Add("File extracting....");
-                if(resumeUploadRequest?.File==null || resumeUploadRequest?.File.Length == 0)
+                if (resumeUploadRequest?.File == null || resumeUploadRequest.File.Length == 0)
                 {
                     return NotFound("File not found please upload correct file");
-
                 }
-                var Upldfile= resumeUploadRequest?.File;
-                var fileextension = Path.GetExtension(Upldfile.FileName).ToLower();
-               // var savedResumes = new List<FileUploadResponse>();
-                var BulkResumeUpload = new List<ResumeUploadDto>();
-                string Originalfilename = "", SavedPath = "", SavedFileName = "";
-                if(fileextension==".pdf" || fileextension == ".docx")
+
+                var uploadedFile = resumeUploadRequest.File;
+                var fileExtension = Path.GetExtension(uploadedFile.FileName).ToLowerInvariant();
+                var bulkResumeUpload = new List<ResumeUploadDto>();
+
+                if (fileExtension is ".pdf" or ".doc" or ".docx")
                 {
                     await _logger.Add("File Extracted successfully....");
-                    var result = await _fileService.WriteFileAsync(Upldfile, Folders.Resumes);
-                    BulkResumeUpload.Add(new ResumeUploadDto
-                    {
-                        Id = 0,
-                        ResumeName= result.FileName,
-                        StoragePath=result.FilePath,
-                        OriginalFileNAME= Upldfile.FileName,
-                        R_Status="U"
-                    });
-                    var savedResponse =await _resumeService.UploadResume(BulkResumeUpload, _getLogedUserProfile.GetUserId());
+                    await AddResumeFileAsync(uploadedFile, bulkResumeUpload);
+                    var savedResponse = await _resumeService.UploadResume(
+                        bulkResumeUpload,
+                        _getLogedUserProfile.GetUserId());
                     return Ok(savedResponse);
                 }
-                else if(fileextension== ".zip")
+
+                if (fileExtension == ".zip")
                 {
-                    using(var ZipStream= Upldfile.OpenReadStream())
-                        using(var archive=new ZipArchive(ZipStream, ZipArchiveMode.Read))
+                    using var zipStream = uploadedFile.OpenReadStream();
+                    using var archive = new ZipArchive(zipStream, ZipArchiveMode.Read);
+
+                    foreach (var entry in archive.Entries)
                     {
-                        foreach(var entry in archive.Entries)
+                        if (string.IsNullOrWhiteSpace(entry.Name) || entry.Length == 0)
                         {
-                            if (!string.IsNullOrEmpty(entry.Name)) continue;
-                            var entryExtension= Path.GetExtension(entry.Name).ToLower();
-                            if(entryExtension==".pdf"|| entryExtension == ".docs")
-                            {
-                                using(var entryStream = entry.Open())
-                                {
-                                    var ms = new MemoryStream();
-                                    await entryStream.CopyToAsync(ms);
-                                    ms.Position = 0; // Reset stream pointer to beginning
-
-                                    var mockFormFile = new FormFile(ms, 0, ms.Length, "file", entry.Name)
-                                    {
-                                        Headers = new HeaderDictionary(),
-                                        ContentType = entryExtension == ".pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                                    };
-
-                                    var response = await _fileService.WriteFileAsync(mockFormFile, Folders.Resumes);
-                                    BulkResumeUpload.Add(new ResumeUploadDto
-                                    {
-                                        Id = 0,
-                                        ResumeName = response.FileName,
-                                        StoragePath = response.FilePath,
-                                        OriginalFileNAME = Upldfile.FileName,
-                                        R_Status = "U"
-                                    });
-                                    var savedResponse =await _resumeService.UploadResume(BulkResumeUpload, _getLogedUserProfile.GetUserId());
-                                    return Ok(savedResponse);
-                                }
-                            }
-                            else
-                            {
-                                await _logger.Add("Skipped all file which have not .pdf or .docx extension");
-                                
-                            }
+                            continue;
                         }
+
+                        var entryExtension = Path.GetExtension(entry.Name).ToLowerInvariant();
+                        if (entryExtension is not (".pdf" or ".doc" or ".docx"))
+                        {
+                            await _logger.Add($"Skipped unsupported resume file: {entry.Name}");
+                            continue;
+                        }
+
+                        await using var entryStream = entry.Open();
+                        using var memoryStream = new MemoryStream();
+                        await entryStream.CopyToAsync(memoryStream);
+                        memoryStream.Position = 0;
+
+                        var formFile = new FormFile(
+                            memoryStream,
+                            0,
+                            memoryStream.Length,
+                            "file",
+                            entry.Name)
+                        {
+                            Headers = new HeaderDictionary(),
+                            ContentType = GetContentType(entryExtension)
+                        };
+
+                        await AddResumeFileAsync(formFile, bulkResumeUpload);
                     }
+
+                    if (bulkResumeUpload.Count == 0)
+                    {
+                        return BadRequest("ZIP file does not contain any PDF, DOC, or DOCX resumes.");
+                    }
+
+                    var savedResponse = await _resumeService.UploadResume(
+                        bulkResumeUpload,
+                        _getLogedUserProfile.GetUserId());
+                    return Ok(savedResponse);
                 }
-                else
-                {
-                    return BadRequest("Bad extension");
-                }
-                return Ok(new { message = "Processed successfully." });
+
+                return BadRequest("Only PDF, DOC, DOCX, and ZIP files are supported.");
             }
             catch(Exception ex)
             {
@@ -189,6 +193,58 @@ namespace AtsProject.Controllers.Module.ResumeBank
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+
+        private async Task AddResumeFileAsync(
+            IFormFile sourceFile,
+            ICollection<ResumeUploadDto> resumes)
+        {
+            var extension = Path.GetExtension(sourceFile.FileName).ToLowerInvariant();
+            IFormFile fileToSave = sourceFile;
+            MemoryStream? pdfStream = null;
+
+            try
+            {
+                if (extension is ".doc" or ".docx")
+                {
+                    using var wordStream = sourceFile.OpenReadStream();
+                    var pdfBytes = _documentConverter.ConvertWordToPdf(wordStream);
+                    pdfStream = new MemoryStream(pdfBytes);
+
+                    fileToSave = new FormFile(
+                        pdfStream,
+                        0,
+                        pdfStream.Length,
+                        "file",
+                        $"{Path.GetFileNameWithoutExtension(sourceFile.FileName)}.pdf")
+                    {
+                        Headers = new HeaderDictionary(),
+                        ContentType = "application/pdf"
+                    };
+                }
+
+                var result = await _fileService.WriteFileAsync(fileToSave, Folders.Resumes);
+                resumes.Add(new ResumeUploadDto
+                {
+                    Id = 0,
+                    ResumeName = result.FileName,
+                    StoragePath = result.FilePath,
+                    OriginalFileNAME = fileToSave.FileName,
+                    R_Status = "U"
+                });
+            }
+            finally
+            {
+                pdfStream?.Dispose();
+            }
+        }
+
+        private static string GetContentType(string extension) => extension switch
+        {
+            ".pdf" => "application/pdf",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            _ => "application/octet-stream"
+        };
         [HttpPut]
         [Route("UpdateResumeStatus")]
         public async Task<ActionResult> UpdateResumeStatus(List<int?> id)
