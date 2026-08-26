@@ -34,7 +34,9 @@ namespace BusinessService.Service
 
             if (!string.IsNullOrWhiteSpace(configuration.ApiKey))
             {
-                request.Headers.TryAddWithoutValidation("X-API-Key", configuration.ApiKey);
+                request.Headers.TryAddWithoutValidation(
+                    "X-Internal-API-Key",
+                    configuration.ApiKey);
             }
 
             using var response = await _httpClient.SendAsync(request, cancellationToken);
@@ -43,7 +45,8 @@ namespace BusinessService.Service
             if (!response.IsSuccessStatusCode)
             {
                 throw new HttpRequestException(
-                    $"Job description provider returned HTTP {(int)response.StatusCode}.",
+                    $"Job description provider returned HTTP {(int)response.StatusCode}: " +
+                    $"{responseContent}",
                     null,
                     response.StatusCode);
             }
