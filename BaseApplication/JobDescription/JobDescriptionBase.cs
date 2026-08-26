@@ -45,8 +45,8 @@ namespace BaseApplication.JobDescription
                 DepartmentName = ResolveRequiredName(departments, request.DepartmentId, "departmentId"),
                 DesignationName = ResolveRequiredName(designations, request.DesignationId, "designationId"),
                 JobTitle = request.JobTitle,
-                SectionName = request.SectionId.HasValue
-                    ? ResolveRequiredName(sections, request.SectionId.Value, "sectionId")
+                SectionName = !string.IsNullOrWhiteSpace(request.SectionId)
+                    ? ResolveRequiredName(sections, request.SectionId, "sectionId")
                     : string.Empty,
                 CriticalSkills = ResolveNames(criticalSkills, request.CriticalSkillIds, "criticalSkillIds"),
                 SoftSkills = ResolveNames(softSkills, request.SoftSkillIds, "softSkillIds"),
@@ -66,10 +66,10 @@ namespace BaseApplication.JobDescription
 
         private static string ResolveRequiredName(
             IEnumerable<ItemListTableDto> items,
-            int id,
+            string? id,
             string fieldName)
         {
-            var item = items.FirstOrDefault(value => value.Id == id);
+            var item = items.FirstOrDefault(value => value.Item == id);
             if (item == null || string.IsNullOrWhiteSpace(item.ItemDescription))
             {
                 throw new ArgumentException($"Invalid {fieldName}: {id}.");
@@ -80,7 +80,7 @@ namespace BaseApplication.JobDescription
 
         private static IReadOnlyCollection<string> ResolveNames(
             IEnumerable<ItemListTableDto> items,
-            IReadOnlyCollection<int> ids,
+            IReadOnlyCollection<string?> ids,
             string fieldName)
         {
             if (ids.Count == 0)
@@ -89,18 +89,27 @@ namespace BaseApplication.JobDescription
             }
 
             var lookup = items
-                .Where(item => item.Id.HasValue && !string.IsNullOrWhiteSpace(item.ItemDescription))
-                .GroupBy(item => item.Id!.Value)
+                .Where(item =>
+                    !string.IsNullOrWhiteSpace(item.Item) &&
+                    !string.IsNullOrWhiteSpace(item.ItemDescription))
+                .GroupBy(item => item.Item!)
                 .ToDictionary(group => group.Key, group => group.First().ItemDescription!.Trim());
 
-            var missingIds = ids.Distinct().Where(id => !lookup.ContainsKey(id)).ToArray();
+            var distinctIds = ids.Distinct().ToArray();
+            if (distinctIds.Any(string.IsNullOrWhiteSpace))
+            {
+                throw new ArgumentException($"Invalid {fieldName}: ID cannot be null or empty.");
+            }
+
+            var validIds = distinctIds.Select(id => id!).ToArray();
+            var missingIds = validIds.Where(id => !lookup.ContainsKey(id)).ToArray();
             if (missingIds.Length > 0)
             {
                 throw new ArgumentException(
                     $"Invalid {fieldName}: {string.Join(", ", missingIds)}.");
             }
 
-            return ids.Distinct().Select(id => lookup[id]).ToArray();
+            return validIds.Select(id => lookup[id]).ToArray();
         }
     }
 }
