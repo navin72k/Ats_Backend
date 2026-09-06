@@ -101,6 +101,19 @@ namespace BaseApplication.InterviewSchedule
             return await _interviewScheduleService.DeleteInterviewScheduleAsync(id);
         }
 
+        public async Task<ResponseMessage> SubmitInterviewerResponseBase(string? CandidateId, string? JobCode, string? InterviewerComments, string? InterviewStatus)
+        {
+            if (CandidateId == null || JobCode == null || InterviewerComments == null || InterviewStatus == null)
+            {
+                return new ResponseMessage
+                {
+                    IsSuccess = false,
+                    Message = "Interviewer response data is required."
+                };
+            }
+            return await _interviewScheduleService.SubmitInterviewerResponseAsync(CandidateId, JobCode, InterviewerComments, InterviewStatus);
+        }
+
         #endregion
     }
 }

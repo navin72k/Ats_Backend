@@ -19,5 +19,6 @@ namespace ApplicationGate.Configuration
         public const string Usp_GetCandidateCred   = "[dbo].[Usp_GetCandidateCred]";
         public const string Usp_ListItem           = "[dbo].[Usp_ListItem]";
         public const string Usp_GetApiConfiguration = "[dbo].[Usp_GetApiConfiguration]";
+        public const string usp_SubmitInterviewReview= "[dbo].[usp_SubmitInterviewReview]";
     }
 }

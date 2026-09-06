@@ -209,5 +209,33 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
+
+        [HttpPost]
+        [Route("SubmitInterviewerResponse")]
+        public async Task<IActionResult> InterviewerResponse([FromBody] InterviewerResponseRequest interviewerResponseRequest)
+        {
+            try
+            {
+                if (interviewerResponseRequest == null)
+                {
+                    await _logger.Add("No data found to submit");
+                    return NotFound("Please fill data");
+                }
+                var result = await _interviewScheduleBase.SubmitInterviewerResponseBase(interviewerResponseRequest.CandidateId, interviewerResponseRequest.JobCode, interviewerResponseRequest.InterviewerComments, interviewerResponseRequest.InterviewStatus);
+                if (result.IsSuccess)
+                {
+                    await _logger.Add("Interview deleted successfully");
+                    return Ok(result);
+                }
+
+                await _logger.Add(result.Message);
+                return BadRequest(result);
+            }
+            catch(Exception ex)
+            {
+                await _logger.Add($"Api returning status code 500 internal server error ", ex.Message);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
     }
 }

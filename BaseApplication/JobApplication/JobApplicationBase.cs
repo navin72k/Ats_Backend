@@ -18,9 +18,10 @@ namespace BaseApplication.JobApplication
         private readonly IitemListService _iitemListService;
         private readonly ItemListBase _itemList;
         private readonly IInterviewScheduleService _interviewScheduleService;
+        private readonly IInterviewConfigurationService _interviewConfigurationService;
         public JobApplicationBase(IJobApplicationService jobApplicationService, IJobPostingService jobPostingService, 
             ICandidateService candidateService, IitemListService iitemListService, ItemListBase itemListBase,
-            IInterviewScheduleService interviewScheduleService)
+            IInterviewScheduleService interviewScheduleService, IInterviewConfigurationService interviewConfigurationService)
         {
             _jobApplicationService = jobApplicationService;
             _jobPostingService = jobPostingService;
@@ -28,6 +29,7 @@ namespace BaseApplication.JobApplication
             _iitemListService = iitemListService;
             _itemList= itemListBase;
             _interviewScheduleService = interviewScheduleService;
+            _interviewConfigurationService = interviewConfigurationService;
         }
         public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationBase()
         {
@@ -263,11 +265,12 @@ namespace BaseApplication.JobApplication
             if (response.IsSuccess && status == "4")
             {
                 var jobapplication= await _jobApplicationService.GetJobApplicationByIdAsync(id);
+                var interviewConfig = await _interviewConfigurationService.GetInterviewersByjobid(jobapplication.JobId);
                 var requestdata = new InterviewScheduleDto
                 {
                     CandidateId = jobapplication.CandidateId,
                     JobCode = jobapplication.JobCode,
-                    Interviewerid = null,
+                    Interviewerid = interviewConfig.Where(x => x.NoOfRounds==1).Select(x=>x.InterviewrId).FirstOrDefault(),
                     InterviewRound = 1,
                     ScheduledDate = null,
                     ScheduleFromTime = null,

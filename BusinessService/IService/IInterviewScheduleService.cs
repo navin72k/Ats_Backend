@@ -14,6 +14,7 @@ namespace BusinessService.IService
         Task<ResponseMessage> AddInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto);
         Task<ResponseMessage> UpdateInterviewScheduleAsync(InterviewScheduleDto interviewScheduleDto);
         Task<ResponseMessage> DeleteInterviewScheduleAsync(int? id);
-
+        Task<ResponseMessage> SubmitInterviewerResponseAsync(string? candidateId, string? JobCOde, string? InterviewerComments, string? InterviewStatus);
     }
+
 }

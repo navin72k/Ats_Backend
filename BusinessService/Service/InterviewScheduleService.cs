@@ -1,4 +1,6 @@
-﻿using ApplicationGate.DbContext;
+﻿using ApplicationGate.AdoConnection;
+using ApplicationGate.Configuration;
+using ApplicationGate.DbContext;
 using ApplicationGate.Entities;
 using AutoMapper;
 using BusinessModelLayer.EntityDto;
@@ -7,6 +9,7 @@ using BusinessService.IService;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Text;
 namespace BusinessService.Service
 {
@@ -14,10 +17,13 @@ namespace BusinessService.Service
     {
         public readonly IMapper _mapper;
         public readonly InterviewScheduleDbContext _interviewScheduleDbContext;
-        public InterviewScheduleService( IMapper mapper, InterviewScheduleDbContext interviewScheduleDbContext)
+        private readonly ISpExecutor _spExecutor;
+
+        public InterviewScheduleService( IMapper mapper, InterviewScheduleDbContext interviewScheduleDbContext, ISpExecutor spExecutor)
         {
             _mapper = mapper;
             _interviewScheduleDbContext = interviewScheduleDbContext;
+            _spExecutor = spExecutor;
         }
         public async Task<IEnumerable<InterviewScheduleDto>> GetAllInterviewScheduleAsync()
         {
@@ -94,5 +100,35 @@ namespace BusinessService.Service
             await _interviewScheduleDbContext.SaveChangesAsync();
             return new ResponseMessage { Message = "Data Deleted Successfully", IsSuccess = true };
         }
+
+        public async Task<ResponseMessage> SubmitInterviewerResponseAsync(string? candidateId, string? JobCOde, string? InterviewerComments, string? InterviewStatus)
+        {
+            try
+            {
+                var cmd = new SpCommand
+                {
+                    CommandType = System.Data.CommandType.StoredProcedure,
+                    CommandText = Constant.usp_SubmitInterviewReview
+                };
+                cmd.AddParameter("@JobCode", JobCOde);
+                cmd.AddParameter("@CandidateId", candidateId);
+                cmd.AddParameter("@InterviewerComment", InterviewerComments);
+                cmd.AddParameter("@InterviewStatus", InterviewStatus);
+                cmd.AddParameter("@ResponseMessage", null, ParamDirection.Output, DbType.String, 500);
+                cmd.AddParameter("@IsSucceed", null, ParamDirection.Output, DbType.Boolean);
+                await _spExecutor.ExecuteNonQueryAsync(cmd);
+
+                return new ResponseMessage
+                {
+                    IsSuccess = cmd.GetOutputValue<bool>("@IsSucceed"),
+                    Message = cmd.GetOutputValue<string>("@ResponseMessage") ?? string.Empty
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseMessage { Message = ex.Message, IsSuccess = false };
+            }
+        }
+
     }
 }

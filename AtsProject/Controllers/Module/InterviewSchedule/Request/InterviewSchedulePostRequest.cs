@@ -27,4 +27,12 @@
         //public string? ModifiedBy { get; set; }
         //public int? ScheduledStatus { get; set; }
     }
+
+    public class InterviewerResponseRequest
+    {
+        public string? CandidateId { get; set; }
+        public string? JobCode { get; set; }
+        public string? InterviewerComments { get; set; }
+        public string? InterviewStatus { get; set; }
+    }
 }
