@@ -206,7 +206,7 @@ namespace AtsProject.Controllers.Module.JobApplication
                     return NotFound(jobappliationdata);
                 }
                 await _logger.Add("Get Job Application By Jobid and Status Api Retrive Data Successfully");
-                var mappedData = _mapper.Map<IEnumerable<JobDetailsForPipelineResponse>>(jobappliationdata);
+                var mappedData = _mapper.Map<List<JobDetailsForPipelineResponse>>(jobappliationdata);
                 return Ok(mappedData);
             }
             catch(Exception ex)
