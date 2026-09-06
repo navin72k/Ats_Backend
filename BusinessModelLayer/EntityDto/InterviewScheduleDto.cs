@@ -19,5 +19,7 @@ namespace BusinessModelLayer.EntityDto
         public DateTime? ModifiedDate { get; set; }
         public string? ModifiedBy { get; set; }
         public int? ScheduledStatus { get; set; }
+        public string? InterCommnet { get; set; }
+        public string? InterviewStatus { get; set; }
     }
 }
