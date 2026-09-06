@@ -174,11 +174,12 @@ namespace BaseApplication.JobApplication
             var response = await _jobApplicationService.DeleteJobApplicationAsync(id);
             return response;
         }
-        public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByStatusBase(int jobid, string status)
+        public async Task<IEnumerable<JobDetailsForPipeline>> GetJobApplicationByStatusBase(int jobid, string status)
         {
             var itemlist = await _itemList.GetListByListId("HrProcess");
             var statusid = itemlist.Where(li => li.Name == status).Select(li => li.id).FirstOrDefault();
             var jobapplicationlist = await _jobApplicationService.GetJobApplicationByStatus(jobid, statusid);
+            List<JobDetailsForPipeline> jobDetailsList = new List<JobDetailsForPipeline>();
             if(jobapplicationlist!=null && jobapplicationlist.Any())
             {
                 var mappeddata = from ja in jobapplicationlist
@@ -199,9 +200,34 @@ namespace BaseApplication.JobApplication
                                      CreatedBy = ja.CreatedBy,
                                      UpdatedBy = ja.UpdatedBy,
                                  };
-                return mappeddata;
+                foreach( var item in mappeddata)
+                {
+                    var candidate = await _candidateService.GetCandiateByIdAsync(item.CandidateId);
+                    if (candidate != null)
+                    {
+                        jobDetailsList.Add(new JobDetailsForPipeline
+                        {
+                            JobApplicationId = item.JobApplicationId,
+                            JobId = item.JobId,
+                            JobCode = item.JobCode,
+                            CandidateId = item.CandidateId,
+                            CandidateName = string.Join(" ", new[] { candidate.FirstName, candidate.MiddleName, candidate.LastName }.Where(x => !string.IsNullOrWhiteSpace(x))),
+                            EmailId = candidate.EMAIL_ID,
+                            ResumeScore = item.ResumeScore,
+                            FinalInterviewScore = item.FinalInterviewScore,
+                            Status = item.Status,
+                            AppliedDate = item.AppliedDate,
+                            CreatedDate = item.CreatedDate,
+                            UpdatedDate = item.UpdatedDate,
+                            CreatedBy = item.CreatedBy,
+                            UpdatedBy = item.UpdatedBy
+                        });
+                        
+                    }
+                }
+                return jobDetailsList;
             }
-            return jobapplicationlist;
+            return jobDetailsList;
         }
         public async Task<IEnumerable<JobApplicationDto>> GetJobApplicationByJobIdBase(int? jobId)
         {
