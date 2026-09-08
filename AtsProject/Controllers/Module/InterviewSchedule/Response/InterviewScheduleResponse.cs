@@ -34,5 +34,7 @@ namespace AtsProject.Controllers.Module.InterviewSchedule.Response
         public string? InterCommnet { get; set; }
         [JsonPropertyName("Interview Status")]
         public string? InterviewStatus { get; set; }
+        [JsonPropertyName("Enable Response")]
+        public Boolean? EnableResponse { get; set; }
     }
 }

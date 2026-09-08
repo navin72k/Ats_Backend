@@ -29,7 +29,6 @@ namespace BaseApplication.InterviewSchedule
         {
             if (id==0)
                 return new InterviewScheduleDto();
-
             return await _interviewScheduleService.GetInterviewScheduleByIdAsync(id);
         }
 

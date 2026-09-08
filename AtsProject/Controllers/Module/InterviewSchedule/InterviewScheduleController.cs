@@ -54,6 +54,7 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
             try
             {
                 await _logger.Add("Fetching all Job Application");
+                var empid = _getLogedUser.GetUserId()??"0";
                 var data = await _interviewScheduleBase.GetInterviewScheduleByIdBase(id);
                 if (data == null)
                 {
@@ -62,6 +63,10 @@ namespace AtsProject.Controllers.Module.InterviewSchedule
                 }
                 await _logger.Add("Get Scheduled Interview Api Retrive Data Successfully");
                 var mappedData = _mapper.Map<InterviewScheduleResponse>(data);
+                if (mappedData != null)
+                {
+                    mappedData.EnableResponse = mappedData.Interviewerid == Convert .ToInt32(empid) && (mappedData.ScheduledStatus ==1|| mappedData.ScheduledStatus == 2)? true : false;
+                }
                 return Ok(mappedData);
             }
             catch(Exception ex)
